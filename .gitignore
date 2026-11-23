@@ -1,0 +1,12 @@
+# Local deployment package
+deploy-package/
+*.zip
+
+# Local tooling
+node_modules/
+.tools/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

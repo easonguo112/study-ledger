@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="留学账本" />
+    <meta
+      name="description"
+      content="适合马来西亚留学生使用的双币手机记账本，支持生活费周期、垫付回款和每日汇率。"
+    />
+    <title>留学账本</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="icon-home" viewBox="0 0 24 24">
+        <path d="M3.5 10.5 12 3l8.5 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5a1.5 1.5 0 0 1-1.5-1.5z" />
+      </symbol>
+      <symbol id="icon-bills" viewBox="0 0 24 24">
+        <path d="M6 3.5h12a1 1 0 0 1 1 1v16l-3-2-2 2-2-2-2 2-2-2-3 2v-16a1 1 0 0 1 1-1z" />
+        <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+      </symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63 1.7 1.7 0 0 0 10 3.08V3h4v.08A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9 1.7 1.7 0 0 0 20.92 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15z" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="icon-help-buy" viewBox="0 0 24 24">
+        <path d="M4 8h16l-1 12H5zM8 8a4 4 0 1 1 8 0" />
+        <path d="M8.5 13.5 11 16l4.5-5" />
+      </symbol>
+      <symbol id="icon-gift" viewBox="0 0 24 24">
+        <path d="M3 9h18v4H3zM5 13h14v8H5zM12 9v12" />
+        <path d="M12 9H8.5A2.5 2.5 0 1 1 11 6.5zM12 9h3.5A2.5 2.5 0 1 0 13 6.5z" />
+      </symbol>
+      <symbol id="icon-wallet" viewBox="0 0 24 24">
+        <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H19v16H5.5A2.5 2.5 0 0 1 3 17.5z" />
+        <path d="M3 7h16M15 11h6v5h-6a2.5 2.5 0 0 1 0-5z" />
+      </symbol>
+      <symbol id="icon-swap" viewBox="0 0 24 24">
+        <path d="M4 7h15M15 3l4 4-4 4M20 17H5M9 13l-4 4 4 4" />
+      </symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M6.1 9A7 7 0 0 1 18.5 7.5L20 12M4 12l1.5 4.5A7 7 0 0 0 17.9 15" />
+      </symbol>
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24">
+        <path d="M12 4v16M6 14l6 6 6-6" />
+      </symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+        <path d="M12 20V4M6 10l6-6 6 6" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="greeting">早上好</p>
+          <h1>留学账本</h1>
+        </div>
+        <button class="rate-pill" id="ratePill" type="button" aria-label="查看汇率详情">
+          <span class="rate-dot"></span>
+          <span id="ratePillText">RM1 = ¥--</span>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="view is-active" id="view-home" data-view="home">
+          <article class="balance-card" id="balanceCard">
+            <div class="balance-orbit orbit-one"></div>
+            <div class="balance-orbit orbit-two"></div>
+            <div class="balance-head">
+              <span>本期可用</span>
+              <span class="balance-period" id="cycleLabel">本月生活费</span>
+            </div>
+            <button class="balance-amount" id="balanceAmountButton" type="button">
+              <span class="currency-mark" id="balanceCurrencyMark">¥</span>
+              <strong id="availableMYR">0.00</strong>
+              <span class="balance-arrow">→</span>
+            </button>
+            <p class="balance-secondary">约 <span id="availableSecondary">RM 0.00</span></p>
+            <div class="progress-track" aria-label="生活费使用进度">
+              <span class="progress-value" id="allowanceProgress"></span>
+            </div>
+            <div class="balance-foot">
+              <span id="cycleRange">尚未设置生活费周期</span>
+              <span id="allowanceStatus">去登记</span>
+            </div>
+          </article>
+
+          <div class="quick-actions" aria-label="快捷操作">
+            <button class="quick-action" type="button" data-action="record-expense">
+              <span class="quick-icon quick-icon-coral">
+                <svg><use href="#icon-plus"></use></svg>
+              </span>
+              <span>记一笔</span>
+            </button>
+            <button class="quick-action" type="button" data-action="record-advance">
+              <span class="quick-icon quick-icon-mint">
+                <svg><use href="#icon-help-buy"></use></svg>
+              </span>
+              <span>帮买垫付</span>
+            </button>
+            <button class="quick-action" type="button" data-action="record-allowance">
+              <span class="quick-icon quick-icon-sand">
+                <svg><use href="#icon-gift"></use></svg>
+              </span>
+              <span>临时生活费</span>
+            </button>
+            <button class="quick-action" type="button" data-action="receivables">
+              <span class="quick-icon quick-icon-blue">
+                <svg><use href="#icon-wallet"></use></svg>
+              </span>
+              <span>待回款</span>
+              <span class="action-badge" id="receivableBadge" hidden>0</span>
+            </button>
+          </div>
+
+          <div class="mini-summary">
+            <article class="summary-card">
+              <span class="summary-label">本期花费</span>
+              <strong id="cycleSpentMYR">RM 0.00</strong>
+              <span id="cycleSpentCNY">¥0.00</span>
+            </article>
+            <article class="summary-card">
+              <span class="summary-label">待回款</span>
+              <strong id="pendingMYR">RM 0.00</strong>
+              <span id="pendingCNY">¥0.00</span>
+            </article>
+          </div>
+
+          <section class="content-section">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">RECENT</span>
+                <h2>最近账单</h2>
+              </div>
+              <button class="text-button" type="button" data-go-view="bills">全部</button>
+            </div>
+            <div class="transaction-list" id="recentList"></div>
+          </section>
+
+          <section class="rate-card">
+            <div>
+              <span class="rate-card-label">今日参考汇率</span>
+              <strong id="rateCardValue">RM 1 = ¥ --</strong>
+              <span id="rateCardMeta">联网后自动更新</span>
+            </div>
+            <button class="icon-button" id="refreshRateButton" type="button" aria-label="刷新汇率">
+              <svg><use href="#icon-refresh"></use></svg>
+            </button>
+          </section>
+        </section>
+
+        <section class="view" id="view-bills" data-view="bills">
+          <div class="page-heading">
+            <div>
+              <span class="section-kicker">LEDGER</span>
+              <h2>全部账单</h2>
+            </div>
+            <button class="round-add" type="button" data-action="record-expense" aria-label="新增账单">
+              <svg><use href="#icon-plus"></use></svg>
+            </button>
+          </div>
+
+          <div class="month-control">
+            <button class="icon-button" id="billsPrevMonth" type="button" aria-label="上个月">
+              <svg><use href="#icon-chevron-left"></use></svg>
+            </button>
+            <button class="month-title" id="billsMonthButton" type="button">2026年11月</button>
+            <button class="icon-button" id="billsNextMonth" type="button" aria-label="下个月">
+              <svg><use href="#icon-chevron-right"></use></svg>
+            </button>
+          </div>
+
+          <div class="segmented-filter" id="billFilters">
+            <button class="is-active" type="button" data-filter="all">全部</button>
+            <button type="button" data-filter="expense">支出</button>
+            <button type="button" data-filter="income">收入</button>
+          </div>
+
+          <div class="ledger-summary" id="ledgerSummary">
+            <div>
+              <span>收入</span>
+              <strong id="ledgerIncome">RM 0.00</strong>
+            </div>
+            <div>
+              <span>支出</span>
+              <strong id="ledgerExpense">RM 0.00</strong>
+            </div>
+            <div>
+              <span>净流水</span>
+              <strong id="ledgerNet">RM 0.00</strong>
+            </div>
+          </div>
+
+          <div class="transaction-list ledger-list" id="billsList"></div>
+        </section>
+
+        <section class="view" id="view-stats" data-view="stats">
+          <div class="page-heading">
+            <div>
+              <span class="section-kicker">INSIGHTS</span>
+              <h2>花费分析</h2>
+            </div>
+          </div>
+
+          <div class="month-control">
+            <button class="icon-button" id="statsPrevMonth" type="button" aria-label="上个月">
+              <svg><use href="#icon-chevron-left"></use></svg>
+            </button>
+            <span class="month-title" id="statsMonthLabel">2026年11月</span>
+            <button class="icon-button" id="statsNextMonth" type="button" aria-label="下个月">
+              <svg><use href="#icon-chevron-right"></use></svg>
+            </button>
+          </div>
+
+          <article class="stats-hero">
+            <span>本月实际花费</span>
+            <strong id="statsSpentMYR">RM 0.00</strong>
+            <p>约 <span id="statsSpentCNY">¥0.00</span> · 已扣除回款</p>
+            <div class="stats-compare" id="statsCompare">本月还没有支出</div>
+          </article>
+
+          <article class="chart-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="section-kicker">CATEGORY</span>
+                <h3>分类占比</h3>
+              </div>
+            </div>
+            <div class="donut-layout">
+              <div class="donut" id="categoryDonut">
+                <div class="donut-center">
+                  <span>总支出</span>
+                  <strong id="donutTotal">RM0</strong>
+                </div>
+              </div>
+              <div class="category-legend" id="categoryLegend"></div>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="section-kicker">DAILY</span>
+                <h3>每日走势</h3>
+              </div>
+            </div>
+            <div class="daily-chart" id="dailyChart"></div>
+          </article>
+
+          <article class="insight-card" id="insightCard">
+            <span class="insight-spark">✦</span>
+            <div>
+              <strong>记账小提示</strong>
+              <p>开始记录后，这里会自动总结你的消费习惯。</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-settings" data-view="settings">
+          <div class="page-heading">
+            <div>
+              <span class="section-kicker">PREFERENCES</span>
+              <h2>我的设置</h2>
+            </div>
+          </div>
+
+          <article class="settings-card">
+            <div class="settings-title">
+              <span class="settings-icon" id="allowanceSettingsIcon">¥</span>
+              <div>
+                <strong>生活费周期</strong>
+                <span>设置每月到账金额和日期</span>
+              </div>
+            </div>
+            <div class="currency-switch settings-currency-switch" id="allowanceCurrencySwitch">
+              <button class="is-active" type="button" data-allowance-currency="CNY">人民币到账</button>
+              <button type="button" data-allowance-currency="MYR">马币到账</button>
+            </div>
+            <form id="allowanceForm" class="settings-form">
+              <label>
+                <span>每月生活费</span>
+                <span class="input-with-prefix">
+                  <i id="allowanceAmountPrefix">¥</i>
+                  <input id="allowanceAmountInput" type="number" min="0" step="0.01" inputmode="decimal" />
+                </span>
+              </label>
+              <label>
+                <span>每月到账日</span>
+                <span class="input-with-suffix">
+                  <input id="allowanceDayInput" type="number" min="1" max="28" step="1" inputmode="numeric" />
+                  <i>日</i>
+                </span>
+              </label>
+              <button class="primary-button" type="submit">保存周期</button>
+            </form>
+          </article>
+
+          <article class="settings-card">
+            <div class="settings-title">
+              <span class="settings-icon settings-icon-blue">
+                <svg><use href="#icon-swap"></use></svg>
+              </span>
+              <div>
+                <strong>马币 / 人民币汇率</strong>
+                <span id="settingsRateMeta">正在读取汇率</span>
+              </div>
+            </div>
+            <div class="rate-settings-row">
+              <strong id="settingsRateValue">RM 1 = ¥ --</strong>
+              <button class="soft-button" id="settingsRefreshRate" type="button">
+                <svg><use href="#icon-refresh"></use></svg>
+                更新
+              </button>
+            </div>
+            <label class="manual-rate-field">
+              <span>手动汇率</span>
+              <span class="input-with-prefix">
+                <i>RM 1 = ¥</i>
+                <input
+                  id="manualRateInput"
+                  type="number"
+                  min="0.01"
+                  step="0.0001"
+                  inputmode="decimal"
+                  placeholder="使用自动汇率"
+                />
+              </span>
+            </label>
+            <button class="text-link-button" id="clearManualRate" type="button">恢复自动汇率</button>
+            <p class="source-note">
+              汇率来自
+              <a href="https://frankfurter.dev/" target="_blank" rel="noreferrer">Frankfurter</a>
+              的公开参考中间价，不代表银行实际换汇价格。
+            </p>
+          </article>
+
+          <article class="settings-card">
+            <div class="settings-title">
+              <span class="settings-icon settings-icon-sand">
+                <svg><use href="#icon-wallet"></use></svg>
+              </span>
+              <div>
+                <strong>常用账户</strong>
+                <span>银行卡 · 微信 · TNG · 支付宝 · 现金</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="settings-card">
+            <div class="settings-title">
+              <span class="settings-icon settings-icon-plain">
+                <svg><use href="#icon-download"></use></svg>
+              </span>
+              <div>
+                <strong>账本备份</strong>
+                <span>数据只保存在当前设备</span>
+              </div>
+            </div>
+            <div class="settings-actions">
+              <button class="soft-button" id="exportDataButton" type="button">导出备份</button>
+              <button class="soft-button" id="importDataButton" type="button">导入备份</button>
+              <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+            </div>
+          </article>
+
+          <p class="app-footnote">留学账本 · 本地优先 · 汇率仅供参考</p>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-button is-active" type="button" data-nav="home">
+          <svg><use href="#icon-home"></use></svg>
+          <span>首页</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="bills">
+          <svg><use href="#icon-bills"></use></svg>
+          <span>账单</span>
+        </button>
+        <button class="nav-button nav-add" type="button" data-action="record-expense" aria-label="新增账单">
+          <span><svg><use href="#icon-plus"></use></svg></span>
+        </button>
+        <button class="nav-button" type="button" data-nav="stats">
+          <svg><use href="#icon-chart"></use></svg>
+          <span>分析</span>
+        </button>
+        <button class="nav-button" type="button" data-nav="settings">
+          <svg><use href="#icon-settings"></use></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sheet-layer" id="recordSheetLayer" aria-hidden="true">
+      <button class="sheet-backdrop" type="button" data-close-sheet="record" aria-label="关闭"></button>
+      <section class="sheet record-sheet" role="dialog" aria-modal="true" aria-labelledby="recordSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <span class="section-kicker" id="recordSheetKicker">NEW RECORD</span>
+            <h2 id="recordSheetTitle">记一笔</h2>
+          </div>
+          <button class="icon-button sheet-close" type="button" data-close-sheet="record" aria-label="关闭">
+            <svg><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+
+        <form id="recordForm">
+          <div class="record-type-tabs" id="recordTypeTabs">
+            <span class="record-type-indicator"></span>
+            <button class="is-active" type="button" data-record-type="expense">支出</button>
+            <button type="button" data-record-type="income">收入</button>
+            <button type="button" data-record-type="advance">帮买垫付</button>
+          </div>
+
+          <div class="amount-panel">
+            <div class="currency-switch" id="currencySwitch">
+              <button class="is-active" type="button" data-currency="MYR">马币 MYR</button>
+              <button type="button" data-currency="CNY">人民币 CNY</button>
+            </div>
+            <div class="amount-input-row">
+              <span id="amountCurrencyMark">RM</span>
+              <input
+                id="amountInput"
+                name="amount"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0.00"
+                aria-label="金额"
+                required
+              />
+            </div>
+            <p id="amountConversion">输入金额后自动换算</p>
+          </div>
+
+          <div class="form-block">
+            <div class="form-label-row">
+              <span>账户</span>
+              <span id="selectedAccountHint">选择付款方式</span>
+            </div>
+            <div class="chip-group account-chips" id="accountChips">
+              <button class="is-active" type="button" data-account="银行卡">银行卡</button>
+              <button type="button" data-account="微信">微信</button>
+              <button type="button" data-account="TNG">TNG</button>
+              <button type="button" data-account="支付宝">支付宝</button>
+              <button type="button" data-account="现金">现金</button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <div class="form-label-row">
+              <span>分类</span>
+              <span>选择细分项</span>
+            </div>
+            <div class="category-grid" id="categoryChips"></div>
+            <div class="subcategory-wrap">
+              <div class="chip-group subcategory-chips" id="subcategoryChips"></div>
+            </div>
+          </div>
+
+          <div class="form-block advance-field" id="advanceFields" hidden>
+            <label class="field-label" for="reimbursableInput">可收回金额</label>
+            <div class="input-shell">
+              <span id="advanceCurrencyMark">RM</span>
+              <input
+                id="reimbursableInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="稍后向朋友收多少"
+              />
+              <button class="all-amount-button" id="allReimbursableButton" type="button">全额</button>
+            </div>
+            <p class="field-help">账单先记为支出，收到款后会自动生成“代收回款”收入。</p>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="recordDate">日期</label>
+            <input id="recordDate" type="date" required />
+          </div>
+
+          <div class="form-row note-field">
+            <label class="field-label" for="noteInput">备注</label>
+            <input id="noteInput" type="text" maxlength="60" placeholder="例如：Grab 去学校" />
+          </div>
+
+          <div class="sheet-actions">
+            <button class="danger-button" id="deleteRecordButton" type="button" hidden>删除</button>
+            <button class="primary-button save-record-button" type="submit">保存账单</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="sheet-layer" id="receivableSheetLayer" aria-hidden="true">
+      <button class="sheet-backdrop" type="button" data-close-sheet="receivable" aria-label="关闭"></button>
+      <section class="sheet compact-sheet" role="dialog" aria-modal="true" aria-labelledby="receivableSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <span class="section-kicker">TO COLLECT</span>
+            <h2 id="receivableSheetTitle">待回款</h2>
+          </div>
+          <button class="icon-button sheet-close" type="button" data-close-sheet="receivable" aria-label="关闭">
+            <svg><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+        <div class="receivable-summary">
+          <span>合计待收</span>
+          <strong id="receivableTotal">RM 0.00</strong>
+          <p id="receivableTotalCNY">¥0.00</p>
+        </div>
+        <div class="receivable-list" id="receivableList"></div>
+      </section>
+    </div>
+
+    <div class="confirm-layer" id="confirmLayer" aria-hidden="true">
+      <button class="confirm-backdrop" type="button" data-confirm-cancel aria-label="取消"></button>
+      <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h3 id="confirmTitle">确认操作</h3>
+        <p id="confirmMessage"></p>
+        <div>
+          <button class="soft-button" type="button" data-confirm-cancel>取消</button>
+          <button class="danger-solid-button" id="confirmAcceptButton" type="button">确认</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js?v=3" defer></script>
+  </body>
+</html>
