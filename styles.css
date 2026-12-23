@@ -1,49 +1,46 @@
 :root {
   color-scheme: light;
-  --bg-base: #eaf0f7;
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-strong: rgba(255, 255, 255, 0.88);
-  --ink: #15202b;
-  --muted: #68788a;
-  --muted-strong: #435365;
-  --line: rgba(32, 50, 78, 0.085);
-  --line-soft: rgba(255, 255, 255, 0.62);
+  --bg: #ffffff;
+  --surface: #f6f7fa;
+  --surface-elevated: #ffffff;
+  --ink: #111827;
+  --muted: #6b7687;
+  --muted-strong: #424d5e;
+  --line: rgba(15, 23, 42, 0.075);
+  --border-card: 1px solid rgba(15, 23, 42, 0.055);
+  --border-subtle: 1px solid rgba(15, 23, 42, 0.08);
 
   /* Brand & semantic palette */
-  --brand: #36578f;
-  --brand-deep: #1f3660;
-  --brand-soft: rgba(54, 87, 143, 0.12);
-  --coral: #dc684a;
-  --coral-soft: rgba(220, 104, 74, 0.14);
-  --income: #1c8569;
-  --income-soft: rgba(28, 133, 105, 0.13);
-  --blue: #4672b3;
-  --blue-soft: rgba(70, 114, 179, 0.14);
-  --sand: #b2722e;
-  --sand-soft: rgba(178, 114, 46, 0.14);
+  --brand: #32548c;
+  --brand-deep: #1d355e;
+  --brand-soft: rgba(50, 84, 140, 0.1);
+  --coral: #dc6446;
+  --coral-soft: rgba(220, 100, 70, 0.11);
+  --income: #188266;
+  --income-soft: rgba(24, 130, 102, 0.11);
+  --blue: #406eb0;
+  --blue-soft: rgba(64, 110, 176, 0.11);
+  --sand: #b0702a;
+  --sand-soft: rgba(176, 112, 42, 0.11);
 
-  /* Frosted Glass material tokens */
-  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.32) 100%);
-  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.76) 0%, rgba(250, 252, 255, 0.52) 100%);
-  --glass-bg-hero: linear-gradient(148deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 252, 248, 0.38) 54%, rgba(242, 247, 255, 0.5) 100%);
-  --glass-bg-dock: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(246, 250, 255, 0.3) 100%);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.78);
-  --glass-border-strong: 1px solid rgba(255, 255, 255, 0.88);
-  --glass-shadow:
-    0 14px 34px -8px rgba(28, 46, 78, 0.1),
-    0 2px 8px rgba(28, 46, 78, 0.04),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.28);
-  --glass-shadow-hero:
-    0 24px 52px -14px rgba(28, 46, 78, 0.16),
-    0 4px 14px rgba(28, 46, 78, 0.05),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.34);
+  /* Clean light surface & dock shadows */
+  --shadow-card:
+    0 6px 22px -10px rgba(15, 23, 42, 0.07),
+    0 1px 3px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-hero:
+    0 14px 36px -14px rgba(15, 23, 42, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.035),
+    inset 0 1px 0 #ffffff;
+  --shadow-pill:
+    0 2px 8px rgba(15, 23, 42, 0.055),
+    inset 0 1px 0 #ffffff;
 
-  --radius-xl: 28px;
+  --radius-xl: 26px;
   --radius-lg: 22px;
   --radius-md: 16px;
   --ease-out: cubic-bezier(0.2, 0.78, 0.23, 1);
+  --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.16, 1.16, 0.36, 1);
 
   font-family:
@@ -58,7 +55,7 @@
 
 html {
   min-height: 100%;
-  background: var(--bg-base);
+  background: var(--bg);
 }
 
 body {
@@ -68,58 +65,9 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: var(--ink);
-  background: linear-gradient(155deg, #e4eef9 0%, #f4efe8 48%, #e6eaf8 100%);
+  background: var(--bg);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Fixed luminous backdrop so every frosted card refracts rich atmospheric color */
-.ambient-bg {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(158deg, #e3eefb 0%, #f5efe6 48%, #e5ebfb 100%);
-}
-
-.ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(50px);
-  will-change: transform;
-}
-
-.orb-sky {
-  top: -65px;
-  left: -60px;
-  width: 350px;
-  height: 350px;
-  background: radial-gradient(circle, rgba(96, 152, 244, 0.62) 0%, rgba(138, 186, 252, 0.22) 58%, transparent 74%);
-}
-
-.orb-peach {
-  top: 72px;
-  right: -80px;
-  width: 340px;
-  height: 340px;
-  background: radial-gradient(circle, rgba(248, 166, 118, 0.6) 0%, rgba(252, 202, 164, 0.22) 58%, transparent 74%);
-}
-
-.orb-mint {
-  top: 44%;
-  left: -75px;
-  width: 310px;
-  height: 310px;
-  background: radial-gradient(circle, rgba(102, 202, 188, 0.5) 0%, rgba(152, 224, 212, 0.18) 58%, transparent 74%);
-}
-
-.orb-iris {
-  right: -70px;
-  bottom: -40px;
-  width: 360px;
-  height: 360px;
-  background: radial-gradient(circle, rgba(142, 154, 238, 0.58) 0%, rgba(184, 194, 248, 0.2) 58%, transparent 74%);
 }
 
 button,
@@ -140,7 +88,7 @@ a {
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(54, 87, 143, 0.3);
+  outline: 3px solid rgba(50, 84, 140, 0.28);
   outline-offset: 2px;
 }
 
@@ -182,7 +130,7 @@ svg {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  background: transparent;
+  background: var(--bg);
 }
 
 /* Header */
@@ -194,7 +142,7 @@ svg {
   justify-content: space-between;
   gap: 14px;
   padding: calc(16px + env(safe-area-inset-top)) 20px 12px;
-  background: transparent;
+  background: var(--bg);
 }
 
 .topbar h1 {
@@ -210,7 +158,7 @@ svg {
   margin: 0;
   color: var(--muted);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 580;
   letter-spacing: 0.01em;
 }
 
@@ -218,20 +166,16 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: 35px;
   padding: 0 13px;
-  border: var(--glass-border-strong);
+  border: var(--border-card);
   border-radius: 999px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.4));
-  box-shadow:
-    0 8px 22px rgba(28, 46, 78, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
   color: var(--brand-deep);
   font-size: 12.5px;
-  font-weight: 680;
+  font-weight: 660;
   font-variant-numeric: tabular-nums;
-  -webkit-backdrop-filter: blur(20px) saturate(185%);
-  backdrop-filter: blur(20px) saturate(185%);
   transition:
     transform 180ms var(--ease-out),
     background 180ms ease;
@@ -241,8 +185,8 @@ svg {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4e79c7;
-  box-shadow: 0 0 0 4px rgba(78, 121, 199, 0.16);
+  background: #4673c2;
+  box-shadow: 0 0 0 3.5px rgba(70, 115, 194, 0.14);
 }
 
 .rate-dot.is-loading {
@@ -250,7 +194,7 @@ svg {
 }
 
 .main-content {
-  padding: 4px 16px calc(118px + env(safe-area-inset-bottom));
+  padding: 4px 16px calc(108px + env(safe-area-inset-bottom));
 }
 
 .view {
@@ -261,52 +205,26 @@ svg {
   position: relative;
   z-index: 1;
   display: block;
-  animation: view-in 340ms var(--ease-out) both;
+  animation: view-in 300ms var(--ease-out) both;
 }
 
-/* Home Hero Balance Frosted Glass Card */
+/* Home Hero Balance Card */
 .balance-card {
   position: relative;
-  padding: 20px 20px 18px;
-  border: var(--glass-border-strong);
-  border-radius: 30px;
+  padding: 20px 20px 17px;
+  border: var(--border-card);
+  border-radius: 28px;
   color: var(--ink);
-  background: var(--glass-bg-hero);
-  box-shadow: var(--glass-shadow-hero);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
+  background: linear-gradient(162deg, #f8f9fc 0%, #f1f4f9 100%);
+  box-shadow: var(--shadow-hero);
   overflow: hidden;
   isolation: isolate;
-}
-
-.balance-card::before {
-  position: absolute;
-  z-index: -1;
-  top: -70px;
-  right: -50px;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 65%, transparent 72%);
-  content: "";
-  pointer-events: none;
-}
-
-.balance-card::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.42) 50%, transparent 68%);
-  content: "";
-  transform: translateX(-110%);
-  animation: card-sheen 7.5s 1.2s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .balance-orbit {
   position: absolute;
   z-index: -1;
-  border: 1px solid rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(50, 84, 140, 0.055);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -336,17 +254,15 @@ svg {
 .balance-kicker {
   color: var(--muted-strong);
   font-size: 13px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .balance-period {
   padding: 5px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: var(--border-card);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.56);
-  box-shadow:
-    0 3px 10px rgba(28, 46, 78, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: #ffffff;
+  box-shadow: var(--shadow-pill);
   color: var(--brand-deep);
   font-size: 11.5px;
   font-weight: 620;
@@ -382,7 +298,7 @@ svg {
 
 .balance-amount strong {
   font-size: clamp(38px, 11.2vw, 48px);
-  font-weight: 740;
+  font-weight: 750;
   line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
@@ -395,12 +311,10 @@ svg {
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: var(--border-card);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.56);
-  box-shadow:
-    0 4px 12px rgba(28, 46, 78, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: #ffffff;
+  box-shadow: var(--shadow-pill);
   color: var(--brand);
   transition: transform 220ms var(--spring);
 }
@@ -423,12 +337,9 @@ svg {
 }
 
 .progress-track {
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(31, 54, 96, 0.09);
-  box-shadow:
-    inset 0 1px 2px rgba(28, 46, 78, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.65);
+  background: rgba(15, 23, 42, 0.075);
   overflow: hidden;
 }
 
@@ -437,9 +348,8 @@ svg {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #3b63a8 0%, #6b95d8 58%, #e5936a 100%);
-  box-shadow: 0 0 14px rgba(84, 128, 200, 0.35);
-  transition: width 720ms var(--spring);
+  background: linear-gradient(90deg, #355c9e 0%, #6590d6 60%, #e08d65 100%);
+  transition: width 700ms var(--spring);
 }
 
 .balance-foot {
@@ -461,8 +371,7 @@ svg {
   gap: 0;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgba(31, 54, 96, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border-top: 1px solid var(--line);
 }
 
 .balance-metric {
@@ -478,8 +387,7 @@ svg {
 
 .balance-metric + .balance-metric {
   padding: 2px 2px 0 16px;
-  border-left: 1px solid rgba(31, 54, 96, 0.08);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.58);
+  border-left: 1px solid var(--line);
 }
 
 .balance-metric-action {
@@ -489,7 +397,7 @@ svg {
 
 .balance-metric-action:active {
   transform: scale(0.98);
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.04);
 }
 
 .metric-label {
@@ -528,7 +436,7 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* Quick Actions: 4 Frosted Glass Tiles */
+/* Quick Actions */
 .quick-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -544,16 +452,14 @@ svg {
   gap: 8px;
   min-width: 0;
   padding: 13px 6px 11px;
-  border: var(--glass-border);
-  border-radius: 22px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  border: var(--border-card);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--muted-strong);
   font-size: 11.5px;
-  font-weight: 640;
+  font-weight: 630;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
   transition:
     transform 180ms var(--spring),
     background 180ms ease,
@@ -561,7 +467,7 @@ svg {
 }
 
 .quick-action:hover {
-  background: var(--glass-bg-strong);
+  background: #eff2f8;
   color: var(--ink);
 }
 
@@ -570,11 +476,7 @@ svg {
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 14px;
-  box-shadow:
-    0 6px 14px rgba(28, 46, 78, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .quick-icon svg {
@@ -584,22 +486,22 @@ svg {
 
 .quick-icon-coral {
   color: #c85235;
-  background: linear-gradient(145deg, rgba(255, 224, 214, 0.85), rgba(252, 206, 192, 0.52));
+  background: #fdeae4;
 }
 
 .quick-icon-mint {
   color: var(--brand);
-  background: linear-gradient(145deg, rgba(220, 232, 252, 0.88), rgba(202, 220, 248, 0.52));
+  background: #e6eefc;
 }
 
 .quick-icon-sand {
   color: var(--sand);
-  background: linear-gradient(145deg, rgba(252, 234, 208, 0.88), rgba(246, 218, 178, 0.52));
+  background: #fbf0df;
 }
 
 .quick-icon-blue {
-  color: #247864;
-  background: linear-gradient(145deg, rgba(210, 242, 234, 0.88), rgba(188, 232, 222, 0.52));
+  color: #1f7d65;
+  background: #e2f5ef;
 }
 
 .action-badge {
@@ -609,10 +511,10 @@ svg {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #ffffff;
   border-radius: 999px;
   background: linear-gradient(145deg, #e56c4e, #c84b2e);
-  box-shadow: 0 4px 10px rgba(200, 75, 46, 0.34);
+  box-shadow: 0 3px 8px rgba(200, 75, 46, 0.3);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -658,7 +560,7 @@ svg {
   font-size: 10px;
   font-weight: 720;
   letter-spacing: 0.14em;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .text-button,
@@ -675,7 +577,7 @@ svg {
 
 .text-button:hover,
 .text-link-button:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--surface);
 }
 
 .text-link-button {
@@ -684,18 +586,16 @@ svg {
   padding: 6px 2px;
 }
 
-/* Glass Transaction List Card */
+/* Transaction List Card */
 .transaction-list {
   margin-top: 11px;
 }
 
 .glass-list {
-  border: var(--glass-border);
-  border-radius: 24px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  backdrop-filter: blur(24px) saturate(185%);
+  border: var(--border-card);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -707,10 +607,10 @@ svg {
   width: 100%;
   padding: 13px 15px;
   border: 0;
-  border-bottom: 1px solid rgba(31, 54, 96, 0.07);
+  border-bottom: 1px solid var(--line);
   background: transparent;
   text-align: left;
-  animation: row-in 340ms var(--ease-out) both;
+  animation: row-in 300ms var(--ease-out) both;
   transition: background 160ms ease;
 }
 
@@ -720,7 +620,7 @@ svg {
 
 .transaction-item:hover,
 .transaction-item:active {
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(15, 23, 42, 0.03);
   transform: none;
 }
 
@@ -729,10 +629,8 @@ svg {
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 14px;
   background: var(--category-soft, var(--brand-soft));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   font-size: 19px;
   line-height: 1;
 }
@@ -811,6 +709,7 @@ svg {
 
 .reimbursable-tag {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   padding: 2px 7px;
   border-radius: 7px;
@@ -828,18 +727,15 @@ svg {
 
 .empty-state {
   display: flex;
-  min-height: 152px;
+  min-height: 150px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   margin-top: 10px;
   padding: 26px 24px;
-  border: var(--glass-border);
-  border-radius: 24px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  backdrop-filter: blur(22px) saturate(175%);
+  border: var(--border-card);
+  border-radius: 22px;
+  background: var(--surface);
   text-align: center;
 }
 
@@ -849,7 +745,6 @@ svg {
   height: 46px;
   margin-bottom: 12px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   background: var(--brand-soft);
   color: var(--brand);
@@ -877,12 +772,10 @@ svg {
   gap: 16px;
   margin: 16px 0 4px;
   padding: 15px 17px;
-  border: var(--glass-border);
+  border: var(--border-card);
   border-radius: 22px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(238, 245, 255, 0.42) 100%);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .rate-card > div {
@@ -916,15 +809,11 @@ svg {
   flex: 0 0 auto;
   padding: 0;
   place-items: center;
-  border: var(--glass-border-strong);
+  border: var(--border-card);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.62);
-  box-shadow:
-    0 6px 16px rgba(28, 46, 78, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: #ffffff;
+  box-shadow: var(--shadow-pill);
   color: var(--muted-strong);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   transition:
     transform 180ms var(--spring),
     background 180ms ease;
@@ -960,13 +849,11 @@ svg {
   height: 42px;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 0;
   border-radius: 50%;
-  background: linear-gradient(145deg, #4b6ea8, var(--brand-deep));
+  background: linear-gradient(150deg, #476aa4, var(--brand-deep));
   color: #fff;
-  box-shadow:
-    0 10px 22px rgba(31, 54, 96, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 18px rgba(29, 53, 94, 0.24);
 }
 
 /* Month Switcher & Filter */
@@ -977,20 +864,14 @@ svg {
   gap: 12px;
   margin: 8px 0 14px;
   padding: 5px;
-  border: var(--glass-border);
+  border: var(--border-card);
   border-radius: 999px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
+  background: var(--surface);
 }
 
 .month-control .icon-button {
   width: 36px;
   height: 36px;
-  border-color: rgba(255, 255, 255, 0.72);
-  background: rgba(255, 255, 255, 0.56);
-  box-shadow: none;
 }
 
 .month-title {
@@ -1009,17 +890,15 @@ svg {
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
-  border: var(--glass-border);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.38);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
-  backdrop-filter: blur(18px) saturate(175%);
+  border: var(--border-card);
+  border-radius: 15px;
+  background: var(--surface);
 }
 
 .segmented-filter button {
   min-height: 36px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
   color: var(--muted-strong);
   font-size: 13px;
@@ -1031,10 +910,8 @@ svg {
 }
 
 .segmented-filter button.is-active {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow:
-    0 5px 14px rgba(28, 46, 78, 0.08),
-    inset 0 1px 0 #fff;
+  background: #ffffff;
+  box-shadow: var(--shadow-pill);
   color: var(--brand-deep);
 }
 
@@ -1044,12 +921,10 @@ svg {
   grid-template-columns: repeat(3, 1fr);
   margin: 14px 0 4px;
   padding: 14px 4px;
-  border: var(--glass-border);
+  border: var(--border-card);
   border-radius: 22px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .ledger-summary > div {
@@ -1058,7 +933,7 @@ svg {
   flex-direction: column;
   gap: 4px;
   padding: 0 12px;
-  border-right: 1px solid rgba(31, 54, 96, 0.08);
+  border-right: 1px solid var(--line);
 }
 
 .ledger-summary > div:last-child {
@@ -1107,25 +982,11 @@ svg {
 .stats-hero {
   position: relative;
   padding: 22px;
-  border: var(--glass-border-strong);
+  border: var(--border-card);
   border-radius: var(--radius-xl);
-  background: var(--glass-bg-hero);
-  box-shadow: var(--glass-shadow-hero);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  backdrop-filter: blur(26px) saturate(190%);
+  background: linear-gradient(160deg, #f8f9fc 0%, #f1f4f9 100%);
+  box-shadow: var(--shadow-hero);
   overflow: hidden;
-}
-
-.stats-hero::after {
-  position: absolute;
-  top: -45px;
-  right: -24px;
-  width: 155px;
-  height: 155px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.56), transparent 68%);
-  content: "";
-  pointer-events: none;
 }
 
 .stats-hero > span {
@@ -1155,9 +1016,10 @@ svg {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: var(--border-card);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
+  background: #ffffff;
+  box-shadow: var(--shadow-pill);
   color: var(--brand-deep);
   font-size: 12px;
   font-weight: 650;
@@ -1165,19 +1027,17 @@ svg {
 
 .stats-compare.is-up {
   background: var(--coral-soft);
-  border-color: rgba(220, 104, 74, 0.2);
+  border-color: rgba(220, 100, 70, 0.16);
   color: #b5492e;
 }
 
 .chart-card {
   margin-top: 14px;
   padding: 19px;
-  border: var(--glass-border);
+  border: var(--border-card);
   border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  backdrop-filter: blur(24px) saturate(185%);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .donut-layout {
@@ -1196,7 +1056,7 @@ svg {
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(var(--line) 0 100%);
-  box-shadow: 0 10px 24px rgba(28, 46, 78, 0.08);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
   transition: background 700ms var(--ease-out);
 }
 
@@ -1204,10 +1064,9 @@ svg {
   position: absolute;
   width: 92px;
   height: 92px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
-  background: rgba(248, 250, 254, 0.92);
-  box-shadow: inset 0 2px 6px rgba(28, 46, 78, 0.05);
+  background: var(--surface);
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.05);
   content: "";
 }
 
@@ -1297,7 +1156,7 @@ svg {
   max-width: 12px;
   min-height: 4px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #5e84c5, rgba(168, 194, 236, 0.72));
+  background: linear-gradient(180deg, #5278bb, #bdd0ef);
   transform-origin: bottom;
   animation: bar-grow 650ms var(--spring) both;
 }
@@ -1317,12 +1176,9 @@ svg {
   gap: 12px;
   margin-top: 14px;
   padding: 16px 17px;
-  border: var(--glass-border);
+  border: 1px solid rgba(176, 112, 42, 0.12);
   border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(255, 248, 236, 0.68), rgba(255, 255, 255, 0.48));
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  background: #fdf9f2;
 }
 
 .insight-spark {
@@ -1331,10 +1187,9 @@ svg {
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 12px;
-  background: rgba(255, 240, 214, 0.82);
-  color: #b47324;
+  background: #f9ebd4;
+  color: #b0702a;
   font-size: 16px;
 }
 
@@ -1355,25 +1210,11 @@ svg {
   position: relative;
   margin-bottom: 13px;
   padding: 18px;
-  border: var(--glass-border);
-  border-radius: 26px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  backdrop-filter: blur(24px) saturate(185%);
+  border: var(--border-card);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
-}
-
-.settings-card::after {
-  position: absolute;
-  top: -42px;
-  right: -32px;
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.56), transparent 68%);
-  content: "";
-  pointer-events: none;
 }
 
 .settings-title {
@@ -1408,9 +1249,8 @@ svg {
   width: 100%;
   margin-top: 15px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.36);
+  background: rgba(15, 23, 42, 0.055);
 }
 
 .settings-currency-switch button {
@@ -1425,13 +1265,11 @@ svg {
   height: 42px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 14px;
-  background: var(--brand-soft);
+  background: #e6eefc;
   color: var(--brand);
   font-size: 14px;
   font-weight: 760;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
 .settings-icon svg {
@@ -1440,17 +1278,17 @@ svg {
 }
 
 .settings-icon-blue {
-  background: var(--blue-soft);
+  background: #e6eefc;
   color: var(--blue);
 }
 
 .settings-icon-sand {
-  background: var(--sand-soft);
+  background: #fbf0df;
   color: var(--sand);
 }
 
 .settings-icon-plain {
-  background: rgba(70, 90, 114, 0.1);
+  background: rgba(15, 23, 42, 0.07);
   color: var(--muted-strong);
 }
 
@@ -1482,21 +1320,18 @@ svg {
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: var(--border-subtle);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.56);
-  box-shadow: inset 0 1px 2px rgba(28, 46, 78, 0.04);
+  background: #ffffff;
   transition:
     border-color 180ms ease,
-    background 180ms ease,
     box-shadow 180ms ease;
 }
 
 .input-with-prefix:focus-within,
 .input-with-suffix:focus-within {
-  border-color: rgba(54, 87, 143, 0.4);
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 0 3px rgba(54, 87, 143, 0.12);
+  border-color: rgba(50, 84, 140, 0.42);
+  box-shadow: 0 0 0 3px rgba(50, 84, 140, 0.1);
 }
 
 .input-with-prefix i,
@@ -1531,18 +1366,16 @@ svg {
 .danger-solid-button {
   min-height: 46px;
   padding: 0 18px;
-  border-radius: 15px;
+  border-radius: 14px;
   font-size: 14px;
   font-weight: 680;
 }
 
 .primary-button {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: linear-gradient(155deg, #4b6ea8 0%, var(--brand-deep) 100%);
+  border: 0;
+  background: linear-gradient(155deg, #4568a3 0%, var(--brand-deep) 100%);
   color: #fff;
-  box-shadow:
-    0 12px 26px -4px rgba(31, 54, 96, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 22px -6px rgba(29, 53, 94, 0.32);
 }
 
 .settings-form .primary-button {
@@ -1554,12 +1387,10 @@ svg {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: var(--glass-border-strong);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(246, 249, 255, 0.56));
+  border: var(--border-subtle);
+  background: #ffffff;
   color: var(--muted-strong);
-  box-shadow:
-    0 6px 16px rgba(28, 46, 78, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-pill);
 }
 
 .soft-button svg {
@@ -1568,7 +1399,7 @@ svg {
 }
 
 .danger-button {
-  border: 1px solid rgba(220, 104, 74, 0.22);
+  border: 1px solid rgba(220, 100, 70, 0.2);
   background: var(--coral-soft);
   color: #b5492e;
 }
@@ -1631,105 +1462,99 @@ svg {
   font-size: 11px;
   letter-spacing: 0.03em;
   text-align: center;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
-/* Soft bottom scrim so text never looks chopped beneath the floating glass dock */
+/* Soft pure-white fade beneath the floating glass dock so text never peeks out below */
 .bottom-fade {
   position: fixed;
   z-index: 15;
   right: 0;
   bottom: 0;
   left: 0;
-  height: calc(48px + env(safe-area-inset-bottom));
+  height: max(46px, calc(env(safe-area-inset-bottom) + 22px));
   background: linear-gradient(
     180deg,
-    rgba(232, 238, 248, 0) 0%,
-    rgba(232, 238, 248, 0.72) 52%,
-    rgba(232, 238, 248, 0.96) 100%
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.86) 54%,
+    #ffffff 74%,
+    #ffffff 100%
   );
   pointer-events: none;
 }
 
-/* Floating Liquid Frosted Glass Navigation Dock */
+/* Floating Frosted Glass Navigation Dock — concentric with iPhone screen R-corner */
 .bottom-nav {
   position: fixed;
   z-index: 20;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) - 14px));
   left: 50%;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   gap: 2px;
-  width: calc(100% - 28px);
-  max-width: 448px;
-  height: 68px;
-  padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  border-radius: 34px;
-  background: var(--glass-bg-dock);
+  width: calc(100% - 36px);
+  max-width: 444px;
+  height: 64px;
+  padding: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 20px 44px -8px rgba(24, 42, 74, 0.2),
-    0 4px 12px rgba(24, 42, 74, 0.06),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.34);
-  -webkit-backdrop-filter: blur(26px) saturate(220%);
-  backdrop-filter: blur(26px) saturate(220%);
+    0 14px 36px -8px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   transform: translateX(-50%);
 }
 
 .nav-button {
   display: flex;
-  height: 54px;
+  height: 52px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   padding: 0;
   border: 0;
-  border-radius: 26px;
+  border-radius: 27px;
   background: transparent;
-  color: #6b7b8e;
+  color: #6b7687;
   font-size: 10.5px;
-  font-weight: 630;
+  font-weight: 620;
   transition:
     color 180ms ease,
-    background 200ms ease,
-    box-shadow 200ms ease;
+    background 200ms ease;
 }
 
 .nav-button svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
   stroke-width: 1.9;
 }
 
 .nav-button.is-active {
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 4px 12px rgba(28, 46, 78, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: rgba(50, 84, 140, 0.1);
   color: var(--brand-deep);
 }
 
-/* Integrated tactile center '+' button: cleanly nested inside glass pill with zero clipping */
+/* Integrated tactile center '+' button */
 .nav-add {
-  height: 56px;
+  height: 52px;
 }
 
 .nav-add > span {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: 50%;
-  background: linear-gradient(150deg, #4f73b0 0%, #243c69 100%);
+  background: linear-gradient(150deg, #476aa4 0%, #203761 100%);
   color: #fff;
   box-shadow:
-    0 10px 22px -3px rgba(31, 54, 96, 0.42),
-    0 2px 6px rgba(31, 54, 96, 0.16),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+    0 8px 18px -3px rgba(29, 53, 94, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
   transition: transform 180ms var(--spring);
 }
 
@@ -1743,14 +1568,15 @@ svg {
   stroke-width: 2.2;
 }
 
-/* Bottom Sheets & Modals (Frosted Glass) */
+/* Bottom Sheets & Modals (solid white surface avoids iOS WebKit overflow+backdrop-filter bug) */
 .sheet-layer {
   position: fixed;
   z-index: 80;
   inset: 0;
-  display: grid;
-  align-items: end;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   visibility: hidden;
   pointer-events: none;
 }
@@ -1762,58 +1588,49 @@ svg {
 
 .sheet-backdrop {
   position: absolute;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
   padding: 0;
   border: 0;
-  background: rgba(16, 26, 44, 0.32);
+  background: rgba(15, 23, 38, 0.38);
   opacity: 0;
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-  transition:
-    opacity 280ms ease,
-    backdrop-filter 280ms ease,
-    -webkit-backdrop-filter 280ms ease;
+  transition: opacity 240ms ease;
 }
 
 .sheet-layer.is-open .sheet-backdrop {
   opacity: 1;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 .sheet {
   position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 480px;
   max-height: min(92vh, 860px);
   max-height: min(92dvh, 860px);
   padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 30px 30px 0 0;
-  background: linear-gradient(175deg, rgba(252, 254, 255, 0.88) 0%, rgba(244, 248, 254, 0.82) 100%);
-  box-shadow:
-    0 -24px 64px rgba(18, 32, 56, 0.2),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
-  -webkit-backdrop-filter: blur(32px) saturate(195%);
-  backdrop-filter: blur(32px) saturate(195%);
+  border-radius: 28px 28px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -18px 50px rgba(15, 23, 38, 0.16);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  transform: translateY(105%);
-  transition: transform 460ms var(--spring);
+  transform: translate3d(0, 100%, 0);
+  transition: transform 340ms var(--ease-sheet);
 }
 
 .sheet-layer.is-open .sheet {
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .sheet-handle {
-  width: 40px;
-  height: 5px;
+  width: 38px;
+  height: 4.5px;
   margin: 0 auto 8px;
   border-radius: 99px;
-  background: rgba(31, 54, 96, 0.16);
+  background: rgba(15, 23, 42, 0.14);
 }
 
 .sheet-header {
@@ -1834,6 +1651,8 @@ svg {
 .sheet-close {
   width: 34px;
   height: 34px;
+  background: var(--surface);
+  box-shadow: none;
 }
 
 .record-type-tabs {
@@ -1842,9 +1661,8 @@ svg {
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 15px;
-  background: rgba(31, 54, 96, 0.06);
+  border-radius: 14px;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -1855,10 +1673,10 @@ svg {
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px) / 3);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 5px 14px rgba(28, 46, 78, 0.09);
-  transition: transform 330ms var(--spring);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  transition: transform 300ms var(--ease-sheet);
 }
 
 .record-type-tabs[data-index="1"] .record-type-indicator {
@@ -1888,13 +1706,9 @@ svg {
 .amount-panel {
   margin-top: 10px;
   padding: 13px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 90% 0, rgba(244, 194, 152, 0.25), transparent 44%),
-    radial-gradient(circle at 10% 100%, rgba(138, 178, 240, 0.2), transparent 46%),
-    rgba(255, 255, 255, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  border: var(--border-card);
+  border-radius: 20px;
+  background: var(--surface);
   text-align: center;
 }
 
@@ -1902,8 +1716,8 @@ svg {
   display: inline-flex;
   gap: 3px;
   padding: 3px;
-  border-radius: 11px;
-  background: rgba(31, 54, 96, 0.07);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.06);
 }
 
 .currency-switch button {
@@ -1921,8 +1735,8 @@ svg {
 }
 
 .currency-switch button.is-active {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 10px rgba(28, 46, 78, 0.08);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
   color: var(--brand-deep);
 }
 
@@ -1936,10 +1750,10 @@ svg {
 }
 
 .amount-input-row span {
+  flex: 0 0 auto;
   color: var(--brand);
   font-size: 20px;
   font-weight: 720;
-  flex: 0 0 auto;
 }
 
 .amount-input-row input {
@@ -2007,9 +1821,9 @@ svg {
   min-height: 34px;
   flex: 0 0 auto;
   padding: 0 13px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.56);
+  border: var(--border-card);
+  border-radius: 11px;
+  background: var(--surface);
   color: var(--muted-strong);
   font-size: 12.5px;
   font-weight: 620;
@@ -2022,7 +1836,7 @@ svg {
 }
 
 .chip-group button.is-active {
-  border-color: rgba(54, 87, 143, 0.25);
+  border-color: rgba(50, 84, 140, 0.22);
   background: var(--brand-soft);
   color: var(--brand-deep);
 }
@@ -2042,9 +1856,9 @@ svg {
   justify-content: center;
   gap: 3px;
   padding: 6px 3px;
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: var(--border-card);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.56);
+  background: var(--surface);
   color: var(--muted-strong);
   font-size: 11.5px;
   font-weight: 620;
@@ -2060,7 +1874,7 @@ svg {
 }
 
 .category-option.is-active {
-  border-color: rgba(54, 87, 143, 0.26);
+  border-color: rgba(50, 84, 140, 0.24);
   background: var(--brand-soft);
   color: var(--brand-deep);
 }
@@ -2073,22 +1887,22 @@ svg {
 .subcategory-chips button {
   min-height: 30px;
   padding: 0 11px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.42);
+  border-radius: 9px;
+  background: transparent;
   font-size: 12px;
 }
 
 .subcategory-chips button.is-active {
-  border-color: rgba(54, 87, 143, 0.22);
-  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(50, 84, 140, 0.18);
+  background: var(--surface);
   color: var(--ink);
 }
 
 .advance-field {
   padding: 13px;
-  border: 1px solid rgba(178, 114, 46, 0.18);
-  border-radius: 18px;
-  background: rgba(252, 238, 218, 0.58);
+  border: 1px solid rgba(176, 112, 42, 0.16);
+  border-radius: 16px;
+  background: #fdf7ed;
 }
 
 .field-label {
@@ -2104,9 +1918,9 @@ svg {
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(176, 112, 42, 0.16);
+  border-radius: 12px;
+  background: #ffffff;
 }
 
 .input-shell span {
@@ -2131,7 +1945,7 @@ svg {
   padding: 6px 10px;
   border: 0;
   border-radius: 8px;
-  background: rgba(178, 114, 46, 0.16);
+  background: rgba(176, 112, 42, 0.14);
   color: #8f581c;
   font-size: 11.5px;
   font-weight: 680;
@@ -2191,7 +2005,7 @@ svg {
 .save-record-button {
   flex: 1;
   min-height: 48px;
-  border-radius: 16px;
+  border-radius: 15px;
   font-size: 15px;
 }
 
@@ -2202,7 +2016,7 @@ svg {
 /* Receivables Sheet */
 .compact-sheet {
   max-height: min(78dvh, 700px);
-  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
 }
 
 .receivable-summary {
@@ -2211,12 +2025,9 @@ svg {
   gap: 8px;
   margin: 8px 0 16px;
   padding: 18px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 92% 0, rgba(164, 206, 255, 0.34), transparent 44%),
-    linear-gradient(145deg, #4265a1 0%, var(--brand-deep) 100%);
-  box-shadow: 0 14px 30px -6px rgba(31, 54, 96, 0.32);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #3e619c 0%, var(--brand-deep) 100%);
+  box-shadow: 0 12px 26px -6px rgba(29, 53, 94, 0.28);
   color: #fff;
 }
 
@@ -2271,8 +2082,8 @@ svg {
 .settle-button {
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid rgba(54, 87, 143, 0.16);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 11px;
   background: var(--brand-soft);
   color: var(--brand-deep);
   font-size: 12.5px;
@@ -2301,28 +2112,25 @@ svg {
 
 .confirm-backdrop {
   position: absolute;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
   padding: 0;
   border: 0;
-  background: rgba(16, 26, 44, 0.36);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(15, 23, 38, 0.38);
 }
 
 .confirm-dialog {
   position: relative;
+  z-index: 1;
   width: min(100%, 336px);
   padding: 22px;
-  border: var(--glass-border-strong);
-  border-radius: 26px;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(246, 250, 255, 0.84));
-  box-shadow: 0 24px 60px rgba(18, 32, 56, 0.24);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
-  transform: scale(0.94);
-  transition: transform 240ms var(--spring);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 38, 0.22);
+  transform: scale(0.95);
+  transition: transform 220ms var(--ease-sheet);
 }
 
 .confirm-layer.is-open .confirm-dialog {
@@ -2356,10 +2164,9 @@ svg {
   left: 50%;
   max-width: min(88vw, 390px);
   padding: 11px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  background: rgba(21, 32, 43, 0.82);
-  box-shadow: 0 14px 36px rgba(13, 22, 36, 0.24);
+  background: rgba(17, 24, 39, 0.88);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -2370,9 +2177,7 @@ svg {
   transform: translate(-50%, -14px);
   transition:
     opacity 220ms ease,
-    transform 300ms var(--spring);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+    transform 280ms var(--ease-sheet);
 }
 
 .toast.is-visible {
@@ -2388,7 +2193,7 @@ svg {
 @keyframes view-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -2399,7 +2204,7 @@ svg {
 @keyframes row-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -2429,30 +2234,19 @@ svg {
   }
 }
 
-@keyframes card-sheen {
-  0%,
-  78% {
-    transform: translateX(-115%);
-  }
-  94%,
-  100% {
-    transform: translateX(115%);
-  }
-}
-
 /* Desktop framing */
 @media (min-width: 520px) {
   body {
     padding: 20px 0;
+    background: #f3f5f8;
   }
 
   .app-shell {
     min-height: calc(100vh - 40px);
     min-height: calc(100dvh - 40px);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 38px;
-    background: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 30px 90px rgba(24, 42, 74, 0.16);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 44px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.1);
     overflow: clip;
   }
 
@@ -2463,23 +2257,22 @@ svg {
   .bottom-fade {
     left: 50%;
     width: 480px;
-    border-radius: 0 0 38px 38px;
+    border-radius: 0 0 44px 44px;
     transform: translateX(-50%);
   }
 
   .bottom-nav {
-    bottom: 30px;
+    bottom: 36px;
   }
 
   .sheet-layer {
-    align-items: center;
+    justify-content: center;
   }
 
   .sheet {
     max-height: min(88vh, 860px);
-    border: var(--glass-border-strong);
-    border-radius: 30px;
-    padding-bottom: 24px;
+    border-radius: 28px;
+    padding-bottom: 22px;
   }
 }
 
