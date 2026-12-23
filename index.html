@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="theme-color" content="#eaf0f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="留学账本" />
@@ -15,9 +15,16 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=3" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <span class="ambient-orb orb-sky"></span>
+      <span class="ambient-orb orb-peach"></span>
+      <span class="ambient-orb orb-mint"></span>
+      <span class="ambient-orb orb-iris"></span>
+    </div>
+
     <svg class="svg-sprite" aria-hidden="true">
       <symbol id="icon-home" viewBox="0 0 24 24">
         <path d="M3.5 10.5 12 3l8.5 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5a1.5 1.5 0 0 1-1.5-1.5z" />
@@ -103,13 +110,17 @@
             <div class="balance-orbit orbit-one"></div>
             <div class="balance-orbit orbit-two"></div>
             <div class="balance-head">
-              <span>本期可用</span>
+              <span class="balance-kicker">本期可用</span>
               <span class="balance-period" id="cycleLabel">本月生活费</span>
             </div>
-            <button class="balance-amount" id="balanceAmountButton" type="button">
-              <span class="currency-mark" id="balanceCurrencyMark">¥</span>
-              <strong id="availableMYR">0.00</strong>
-              <span class="balance-arrow">→</span>
+            <button class="balance-amount" id="balanceAmountButton" type="button" aria-label="登记生活费入账">
+              <span class="balance-figure">
+                <span class="currency-mark" id="balanceCurrencyMark">¥</span>
+                <strong id="availableMYR">0.00</strong>
+              </span>
+              <span class="balance-arrow" aria-hidden="true">
+                <svg><use href="#icon-chevron-right"></use></svg>
+              </span>
             </button>
             <p class="balance-secondary">约 <span id="availableSecondary">RM 0.00</span></p>
             <div class="progress-track" aria-label="生活费使用进度">
@@ -118,6 +129,18 @@
             <div class="balance-foot">
               <span id="cycleRange">尚未设置生活费周期</span>
               <span id="allowanceStatus">去登记</span>
+            </div>
+            <div class="balance-metrics">
+              <div class="balance-metric">
+                <span class="metric-label">本期花费</span>
+                <strong id="cycleSpentMYR">RM 0.00</strong>
+                <span class="metric-sub" id="cycleSpentCNY">¥0.00</span>
+              </div>
+              <button class="balance-metric balance-metric-action" type="button" data-action="receivables">
+                <span class="metric-label">待回款 <svg class="metric-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></span>
+                <strong id="pendingMYR">RM 0.00</strong>
+                <span class="metric-sub" id="pendingCNY">¥0.00</span>
+              </button>
             </div>
           </article>
 
@@ -149,26 +172,13 @@
             </button>
           </div>
 
-          <div class="mini-summary">
-            <article class="summary-card">
-              <span class="summary-label">本期花费</span>
-              <strong id="cycleSpentMYR">RM 0.00</strong>
-              <span id="cycleSpentCNY">¥0.00</span>
-            </article>
-            <article class="summary-card">
-              <span class="summary-label">待回款</span>
-              <strong id="pendingMYR">RM 0.00</strong>
-              <span id="pendingCNY">¥0.00</span>
-            </article>
-          </div>
-
           <section class="content-section">
             <div class="section-heading">
               <div>
                 <span class="section-kicker">RECENT</span>
                 <h2>最近账单</h2>
               </div>
-              <button class="text-button" type="button" data-go-view="bills">全部</button>
+              <button class="text-button" type="button" data-go-view="bills">全部 ›</button>
             </div>
             <div class="transaction-list" id="recentList"></div>
           </section>
@@ -403,6 +413,7 @@
         </section>
       </main>
 
+      <div class="bottom-fade" aria-hidden="true"></div>
       <nav class="bottom-nav" aria-label="主导航">
         <button class="nav-button is-active" type="button" data-nav="home">
           <svg><use href="#icon-home"></use></svg>
@@ -563,6 +574,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=3" defer></script>
+    <script src="./app.js?v=5" defer></script>
   </body>
 </html>

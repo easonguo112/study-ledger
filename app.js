@@ -473,7 +473,7 @@
 
     const recent = sortTransactions(state.transactions).slice(0, 5);
     $("#recentList").innerHTML = recent.length
-      ? recent.map((transaction, index) => transactionMarkup(transaction, index)).join("")
+      ? `<div class="glass-list">${recent.map((transaction, index) => transactionMarkup(transaction, index)).join("")}</div>`
       : emptyStateMarkup("还没有账单", "点一下“记一笔”，第一笔很快就能完成。");
 
     const receivableCount = state.transactions.filter(
@@ -525,21 +525,23 @@
               <span>${formatGroupDate(date)}</span>
               <span>${groupNet >= 0 ? "-" : "+"}${rmFormat(Math.abs(groupNet)).replace("RM ", "RM ")}</span>
             </div>
-            ${items
-              .map(
-                (transaction, index) =>
-                  `
-                  <button
-                    class="transaction-item"
-                    type="button"
-                    data-record-id="${escapeHtml(transaction.id)}"
-                    style="animation-delay:${index * 25}ms"
-                  >
-                    ${transactionItemContent(transaction, rate)}
-                  </button>
-                `,
-              )
-              .join("")}
+            <div class="glass-list">
+              ${items
+                .map(
+                  (transaction, index) =>
+                    `
+                    <button
+                      class="transaction-item"
+                      type="button"
+                      data-record-id="${escapeHtml(transaction.id)}"
+                      style="animation-delay:${index * 25}ms"
+                    >
+                      ${transactionItemContent(transaction, rate)}
+                    </button>
+                  `,
+                )
+                .join("")}
+            </div>
           </section>
         `;
       })
@@ -769,9 +771,11 @@
       <span class="transaction-main">
         <span class="transaction-title">
           <strong>${escapeHtml(title)}</strong>
+        </span>
+        <span class="transaction-subrow">
+          <span class="transaction-meta">${escapeHtml(metaParts.join(" · "))}</span>
           ${tag}
         </span>
-        <span class="transaction-meta">${escapeHtml(metaParts.join(" · "))}</span>
       </span>
       <span class="transaction-amount ${typeClass}">
         <strong>${sign}${amount.primary}</strong>

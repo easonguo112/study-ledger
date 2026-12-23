@@ -1,11 +1,11 @@
-const CACHE_NAME = "study-ledger-v3";
+const CACHE_NAME = "study-ledger-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./styles.css?v=3",
+  "./styles.css?v=5",
   "./app.js",
-  "./app.js?v=3",
+  "./app.js?v=5",
   "./manifest.webmanifest",
   "./icon.svg",
 ];
@@ -44,14 +44,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return response;
-        }),
-    ),
+        }
+        return response;
+      })
+      .catch(() => caches.match(request)),
   );
 });
