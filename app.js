@@ -149,6 +149,24 @@
     rateLoading: false,
   };
 
+  const navLens = {
+    x: 0,
+    vx: 0,
+    targetX: 0,
+    width: 0,
+    lift: 0,
+    targetLift: 0,
+    rafId: 0,
+    lastTime: 0,
+    pointerId: null,
+    startX: 0,
+    isDragging: false,
+    suppressClick: false,
+    suppressTimer: null,
+    pressedNav: null,
+    hoveredNav: null,
+  };
+
   let state = loadState();
   let toastTimer = null;
   let confirmResolver = null;
@@ -161,6 +179,7 @@
   function init() {
     setGreeting();
     bindEvents();
+    initNavLens();
     loadRateIfNeeded();
     renderAll();
     registerServiceWorker();
@@ -231,6 +250,10 @@
   function handleDocumentClick(event) {
     const nav = event.target.closest("[data-nav]");
     if (nav) {
+      if (navLens.suppressClick) {
+        navLens.suppressClick = false;
+        return;
+      }
       setView(nav.dataset.nav);
       return;
     }
@@ -375,6 +398,7 @@
     const allowedViews = ["home", "bills", "stats", "settings"];
     if (!allowedViews.includes(view)) return;
 
+    const changed = ui.view !== view;
     ui.view = view;
     $$(".view").forEach((section) => {
       section.classList.toggle("is-active", section.dataset.view === view);
@@ -383,11 +407,307 @@
       button.classList.toggle("is-active", button.dataset.nav === view);
     });
 
+    moveNavLensTo(view, { animate: changed || navLens.isDragging });
+
     if (view === "bills") renderBills();
     if (view === "stats") renderStats();
     if (view === "settings") renderSettings();
 
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function initNavLens() {
+    const nav = $("#bottomNav");
+    const lens = $("#navLiquidLens");
+    if (!nav || !lens) return;
+
+    syncNavLens(true);
+    window.addEventListener("resize", () => syncNavLens(true));
+    document.fonts?.ready?.then(() => syncNavLens(true));
+
+    nav.addEventListener("pointerdown", handleNavPointerDown);
+    window.addEventListener("pointermove", handleNavPointerMove, { passive: true });
+    window.addEventListener("pointerup", handleNavPointerEnd);
+    window.addEventListener("pointercancel", handleNavPointerCancel);
+  }
+
+  function getNavTabs() {
+    return $$("#bottomNav [data-nav]");
+  }
+
+  function getNavButton(view) {
+    return $(`#bottomNav [data-nav="${view}"]`);
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
+  }
+
+  function syncNavLens(immediate = false) {
+    const lens = $("#navLiquidLens");
+    const button = getNavButton(ui.view);
+    if (!lens || !button) return;
+
+    navLens.width = button.offsetWidth;
+    navLens.targetX = button.offsetLeft;
+    lens.style.width = `${navLens.width}px`;
+
+    if (immediate || !lens.classList.contains("is-ready") || prefersReducedMotion()) {
+      navLens.x = navLens.targetX;
+      navLens.vx = 0;
+      navLens.lift = 0;
+      navLens.targetLift = 0;
+      applyNavLensVisuals(0);
+      lens.classList.remove("is-lifted", "is-crossing-center");
+      lens.classList.add("is-ready");
+      return;
+    }
+
+    startNavLensLoop();
+  }
+
+  function moveNavLensTo(view, { animate = true } = {}) {
+    const lens = $("#navLiquidLens");
+    const button = getNavButton(view);
+    if (!lens || !button) return;
+
+    navLens.width = button.offsetWidth;
+    navLens.targetX = button.offsetLeft;
+    lens.style.width = `${navLens.width}px`;
+
+    if (!animate || prefersReducedMotion()) {
+      navLens.x = navLens.targetX;
+      navLens.vx = 0;
+      navLens.lift = 0;
+      navLens.targetLift = 0;
+      applyNavLensVisuals(0);
+      lens.classList.remove("is-lifted", "is-crossing-center");
+      lens.classList.add("is-ready");
+      return;
+    }
+
+    if (Math.abs(navLens.targetX - navLens.x) > 1) {
+      navLens.targetLift = 1;
+      lens.classList.add("is-lifted");
+    } else if (!navLens.isDragging && navLens.pointerId === null) {
+      navLens.targetLift = 0;
+    }
+    lens.classList.add("is-ready");
+    startNavLensLoop();
+  }
+
+  function handleNavPointerDown(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest(".nav-add")) return;
+
+    const nav = $("#bottomNav");
+    const lens = $("#navLiquidLens");
+    if (!nav || !lens) return;
+
+    const tab = event.target.closest("[data-nav]");
+    navLens.pointerId = event.pointerId;
+    navLens.startX = event.clientX;
+    navLens.isDragging = false;
+    navLens.pressedNav = tab ? tab.dataset.nav : null;
+
+    if (!prefersReducedMotion()) {
+      navLens.targetLift = 1;
+      lens.classList.add("is-lifted");
+      startNavLensLoop();
+    }
+  }
+
+  function handleNavPointerMove(event) {
+    if (navLens.pointerId === null || event.pointerId !== navLens.pointerId) return;
+
+    const nav = $("#bottomNav");
+    const lens = $("#navLiquidLens");
+    if (!nav || !lens) return;
+
+    const dx = event.clientX - navLens.startX;
+    if (!navLens.isDragging && Math.abs(dx) >= 6) {
+      navLens.isDragging = true;
+      navLens.targetLift = 1;
+      lens.classList.add("is-lifted");
+    }
+    if (!navLens.isDragging) return;
+
+    const tabs = getNavTabs();
+    if (!tabs.length) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const minX = tabs[0].offsetLeft;
+    const maxX = tabs[tabs.length - 1].offsetLeft;
+    const rawX = event.clientX - navRect.left - navLens.width / 2;
+
+    if (rawX < minX) {
+      navLens.targetX = minX - (minX - rawX) * 0.22;
+    } else if (rawX > maxX) {
+      navLens.targetX = maxX + (rawX - maxX) * 0.22;
+    } else {
+      navLens.targetX = rawX;
+    }
+
+    const nearest = findNearestNavTab(event.clientX - navRect.left);
+    setHoveredNav(nearest ? nearest.dataset.nav : null);
+    startNavLensLoop();
+  }
+
+  function handleNavPointerEnd(event) {
+    if (navLens.pointerId === null || event.pointerId !== navLens.pointerId) return;
+
+    const nav = $("#bottomNav");
+    const wasDragging = navLens.isDragging;
+    const pressedView = navLens.pressedNav;
+
+    navLens.pointerId = null;
+    navLens.isDragging = false;
+    navLens.pressedNav = null;
+    setHoveredNav(null);
+
+    clearTimeout(navLens.suppressTimer);
+    navLens.suppressClick = true;
+    navLens.suppressTimer = setTimeout(() => {
+      navLens.suppressClick = false;
+    }, 320);
+
+    if (wasDragging && nav) {
+      const navRect = nav.getBoundingClientRect();
+      const nearest = findNearestNavTab(event.clientX - navRect.left);
+      const targetView = nearest ? nearest.dataset.nav : ui.view;
+      if (targetView !== ui.view) {
+        setView(targetView);
+      } else {
+        moveNavLensTo(ui.view, { animate: true });
+      }
+      return;
+    }
+
+    if (pressedView && pressedView !== ui.view) {
+      setView(pressedView);
+    } else {
+      navLens.targetLift = 0;
+      startNavLensLoop();
+    }
+  }
+
+  function handleNavPointerCancel(event) {
+    if (navLens.pointerId === null || event.pointerId !== navLens.pointerId) return;
+    navLens.pointerId = null;
+    navLens.isDragging = false;
+    navLens.pressedNav = null;
+    setHoveredNav(null);
+    navLens.targetLift = 0;
+    moveNavLensTo(ui.view, { animate: true });
+  }
+
+  function findNearestNavTab(localCenterX) {
+    const tabs = getNavTabs();
+    let best = null;
+    let bestDistance = Infinity;
+    tabs.forEach((tab) => {
+      const center = tab.offsetLeft + tab.offsetWidth / 2;
+      const distance = Math.abs(localCenterX - center);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = tab;
+      }
+    });
+    return best;
+  }
+
+  function setHoveredNav(view) {
+    if (navLens.hoveredNav === view) return;
+    navLens.hoveredNav = view;
+    getNavTabs().forEach((tab) => {
+      tab.classList.toggle("is-lens-hover", Boolean(view && tab.dataset.nav === view));
+    });
+  }
+
+  function startNavLensLoop() {
+    if (navLens.rafId) return;
+    navLens.lastTime = performance.now();
+    navLens.rafId = requestAnimationFrame(stepNavLens);
+  }
+
+  function stepNavLens(now) {
+    const lens = $("#navLiquidLens");
+    if (!lens) {
+      navLens.rafId = 0;
+      return;
+    }
+
+    const dt = Math.min(Math.max((now - navLens.lastTime) / 1000, 0.001), 0.032);
+    navLens.lastTime = now;
+
+    const stiffness = navLens.isDragging ? 540 : 320;
+    const damping = navLens.isDragging ? 35 : 24;
+    const force = (navLens.targetX - navLens.x) * stiffness;
+    navLens.vx += (force - navLens.vx * damping) * dt;
+    navLens.x += navLens.vx * dt;
+
+    if (
+      !navLens.isDragging &&
+      navLens.pointerId === null &&
+      Math.abs(navLens.targetX - navLens.x) < 6 &&
+      Math.abs(navLens.vx) < 150
+    ) {
+      navLens.targetLift = 0;
+    }
+
+    const liftRate = navLens.targetLift > navLens.lift ? 18 : 11;
+    navLens.lift += (navLens.targetLift - navLens.lift) * Math.min(1, liftRate * dt);
+
+    applyNavLensVisuals(navLens.vx);
+
+    const settledX = Math.abs(navLens.targetX - navLens.x) < 0.35 && Math.abs(navLens.vx) < 6;
+    const settledLift = Math.abs(navLens.targetLift - navLens.lift) < 0.015;
+
+    if (!navLens.isDragging && navLens.pointerId === null && settledX && settledLift) {
+      navLens.x = navLens.targetX;
+      navLens.vx = 0;
+      navLens.lift = navLens.targetLift;
+      applyNavLensVisuals(0);
+      if (navLens.lift < 0.02) {
+        lens.classList.remove("is-lifted", "is-crossing-center");
+        $("#bottomNav .nav-add")?.classList.remove("is-lens-pass");
+      }
+      navLens.rafId = 0;
+      return;
+    }
+
+    navLens.rafId = requestAnimationFrame(stepNavLens);
+  }
+
+  function applyNavLensVisuals(velocity) {
+    const lens = $("#navLiquidLens");
+    const addBtn = $("#bottomNav .nav-add");
+    if (!lens) return;
+
+    const lift = clamp(navLens.lift, 0, 1);
+    const speed = Math.abs(velocity);
+    const stretch = clamp(speed * 0.00018, 0, 0.16) * (0.35 + lift * 0.65);
+    const scaleX = 1 + lift * 0.09 + stretch;
+    const scaleY = 1 + lift * 0.12 - stretch * 0.42;
+    const tilt = clamp(velocity * 0.02, -16, 16);
+
+    lens.style.setProperty("--lens-tilt", `${tilt.toFixed(1)}px`);
+    lens.style.setProperty("--lens-glare", `${(tilt * 0.55).toFixed(1)}px`);
+    lens.style.transform = `translate3d(${navLens.x.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+
+    if (addBtn) {
+      const lensCenter = navLens.x + navLens.width / 2;
+      const addCenter = addBtn.offsetLeft + addBtn.offsetWidth / 2;
+      const crossing = lift > 0.15 && Math.abs(lensCenter - addCenter) < addBtn.offsetWidth * 0.56;
+      lens.classList.toggle("is-crossing-center", crossing);
+      addBtn.classList.toggle("is-lens-pass", crossing);
+    }
+
+    if (lift > 0.08) {
+      lens.classList.add("is-lifted");
+    } else if (!navLens.isDragging && navLens.pointerId === null) {
+      lens.classList.remove("is-lifted");
+    }
   }
 
   function handleQuickAction(action) {

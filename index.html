@@ -15,7 +15,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=6" />
+    <link rel="stylesheet" href="./styles.css?v=7" />
   </head>
   <body>
     <svg class="svg-sprite" aria-hidden="true">
@@ -407,7 +407,8 @@
       </main>
 
       <div class="bottom-fade" aria-hidden="true"></div>
-      <nav class="bottom-nav" aria-label="主导航">
+      <nav class="bottom-nav" id="bottomNav" aria-label="主导航">
+        <span class="nav-liquid-lens" id="navLiquidLens" aria-hidden="true"></span>
         <button class="nav-button is-active" type="button" data-nav="home">
           <svg><use href="#icon-home"></use></svg>
           <span>首页</span>
@@ -567,6 +568,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=6" defer></script>
+    <script src="./app.js?v=7" defer></script>
   </body>
 </html>
