@@ -194,7 +194,7 @@ svg {
 }
 
 .main-content {
-  padding: 4px 16px calc(108px + env(safe-area-inset-bottom));
+  padding: 6px 18px calc(112px + env(safe-area-inset-bottom));
 }
 
 .view {
@@ -1989,8 +1989,8 @@ svg {
   max-width: 480px;
   max-height: min(92vh, 860px);
   max-height: min(92dvh, 860px);
-  padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 28px 28px 0 0;
+  padding: 10px 22px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
   background: #ffffff;
   box-shadow: 0 -18px 50px rgba(15, 23, 38, 0.16);
   overflow-y: auto;
@@ -2007,7 +2007,7 @@ svg {
 .sheet-handle {
   width: 38px;
   height: 4.5px;
-  margin: 0 auto 8px;
+  margin: 0 auto 14px;
   border-radius: 99px;
   background: rgba(15, 23, 42, 0.14);
 }
@@ -2017,45 +2017,62 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 0 10px;
+  padding: 0 0 12px;
+}
+
+.record-sheet-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 14px;
 }
 
 .sheet-header h2 {
-  margin: 1px 0 0;
-  font-size: 22px;
-  letter-spacing: -0.04em;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.record-sheet-header h2 {
+  justify-self: start;
 }
 
 .sheet-close {
+  justify-self: end;
   width: 34px;
   height: 34px;
-  background: var(--surface);
+  border: 0;
+  background: #f3f5f8;
   box-shadow: none;
+  color: var(--muted-strong);
 }
 
 .record-type-tabs {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--surface);
+  width: 136px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f3f5f8;
   overflow: hidden;
 }
 
 .record-type-indicator {
   position: absolute;
   z-index: 0;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 2);
-  border-radius: 10px;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
-  transition: transform 300ms var(--ease-sheet);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transition: transform 280ms var(--ease-sheet);
 }
 
 .record-type-tabs[data-index="1"] .record-type-indicator {
@@ -2065,77 +2082,53 @@ svg {
 .record-type-tabs button {
   position: relative;
   z-index: 1;
-  min-height: 36px;
+  min-height: 30px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 660;
+  font-weight: 640;
   transition: color 200ms ease;
 }
 
 .record-type-tabs button.is-active {
-  color: var(--brand-deep);
+  color: var(--ink);
 }
 
-.amount-panel {
-  margin-top: 10px;
-  padding: 13px 16px;
-  border: var(--border-card);
-  border-radius: 20px;
-  background: var(--surface);
-  text-align: center;
+/* Open borderless Amount Hero */
+.amount-hero {
+  padding: 14px 2px 20px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.065);
 }
 
-.currency-switch {
-  display: inline-flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.06);
-}
-
-.currency-switch button {
-  min-height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 640;
-  transition:
-    background 180ms ease,
-    color 180ms ease;
-}
-
-.currency-switch button.is-active {
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
-  color: var(--brand-deep);
+.amount-hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .amount-input-row {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: baseline;
-  justify-content: center;
-  gap: 6px;
-  min-height: 52px;
-  margin-top: 4px;
+  gap: 7px;
 }
 
 .amount-input-row span {
   flex: 0 0 auto;
   color: var(--brand);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 720;
+  letter-spacing: -0.02em;
 }
 
 .amount-input-row input {
-  width: 160px;
-  min-width: 108px;
-  max-width: 72%;
-  field-sizing: content;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   outline: 0;
@@ -2143,46 +2136,72 @@ svg {
   color: var(--ink);
   font-size: 40px;
   font-weight: 740;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-align: center;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-align: left;
   font-variant-numeric: tabular-nums;
 }
 
 .amount-input-row input::placeholder {
-  color: #b4bfcc;
+  color: #c2cbd6;
 }
 
-.amount-panel p {
-  min-height: 16px;
-  margin: 4px 0 0;
+.currency-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f3f5f8;
+}
+
+.currency-switch button {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--muted);
   font-size: 12px;
+  font-weight: 660;
+  letter-spacing: 0.01em;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.currency-switch button.is-active {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  color: var(--brand-deep);
+}
+
+.amount-hero p {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .form-block {
-  margin-top: 12px;
+  margin-top: 22px;
 }
 
 .form-label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 680;
-}
-
-.form-label-row span:last-child {
+  margin-bottom: 12px;
   color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 540;
+  font-size: 12.5px;
+  font-weight: 640;
+  letter-spacing: 0.01em;
 }
 
 .chip-group {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -2195,82 +2214,96 @@ svg {
 .chip-group button {
   min-height: 34px;
   flex: 0 0 auto;
-  padding: 0 13px;
-  border: var(--border-card);
-  border-radius: 11px;
-  background: var(--surface);
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f6f9;
   color: var(--muted-strong);
-  font-size: 12.5px;
-  font-weight: 620;
+  font-size: 13px;
+  font-weight: 580;
   white-space: nowrap;
   scroll-snap-align: start;
   transition:
-    border-color 170ms ease,
     background 170ms ease,
-    color 170ms ease;
+    color 170ms ease,
+    box-shadow 170ms ease;
 }
 
 .chip-group button.is-active {
-  border-color: rgba(50, 84, 140, 0.22);
   background: var(--brand-soft);
   color: var(--brand-deep);
+  font-weight: 660;
+  box-shadow: inset 0 0 0 1px rgba(50, 84, 140, 0.2);
 }
 
+/* Borderless Circular Category Grid */
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 6px;
 }
 
 .category-option {
   display: flex;
   min-width: 0;
-  min-height: 58px;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 6px 3px;
-  border: var(--border-card);
-  border-radius: 15px;
-  background: var(--surface);
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   color: var(--muted-strong);
-  font-size: 11.5px;
-  font-weight: 620;
+  transition: transform 180ms var(--spring);
+}
+
+.category-option-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f6f9;
+  font-size: 21px;
+  line-height: 1;
   transition:
-    background 170ms ease,
-    border-color 170ms ease,
-    color 170ms ease;
+    background 180ms ease,
+    box-shadow 180ms ease,
+    transform 200ms var(--spring);
 }
 
-.category-option span {
-  font-size: 19px;
-  line-height: 1.1;
+.category-option-name {
+  color: var(--muted-strong);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 560;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: color 170ms ease;
 }
 
-.category-option.is-active {
-  border-color: rgba(50, 84, 140, 0.24);
+.category-option.is-active .category-option-icon {
   background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1.5px rgba(50, 84, 140, 0.34);
+  transform: scale(1.04);
+}
+
+.category-option.is-active .category-option-name {
   color: var(--brand-deep);
+  font-weight: 680;
 }
 
 .subcategory-wrap {
   min-height: 32px;
-  margin-top: 7px;
+  margin-top: 16px;
 }
 
 .subcategory-chips button {
-  min-height: 30px;
-  padding: 0 11px;
-  border-radius: 9px;
-  background: transparent;
-  font-size: 12px;
-}
-
-.subcategory-chips button.is-active {
-  border-color: rgba(50, 84, 140, 0.18);
-  background: var(--surface);
-  color: var(--ink);
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 12.5px;
 }
 
 .field-label {
@@ -2288,37 +2321,50 @@ svg {
   line-height: 1.5;
 }
 
+/* Grouped Date & Note inset card */
+.record-meta-group {
+  margin-top: 22px;
+  padding: 2px 16px;
+  border-radius: 18px;
+  background: #f6f7fa;
+}
+
 .form-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  min-height: 42px;
-  margin-top: 6px;
-  padding: 0 2px;
+  min-height: 48px;
+  padding: 2px 0;
 }
 
 .form-row .field-label {
+  flex: 0 0 auto;
   margin: 0;
+  color: var(--muted-strong);
+  font-size: 14px;
+  font-weight: 580;
 }
 
 .form-row input {
-  max-width: 210px;
-  padding: 7px 0;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 15px;
+  font-weight: 560;
   text-align: right;
 }
 
 .note-field {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .note-field input {
-  flex: 1;
+  font-weight: 480;
 }
 
 .note-field input::placeholder {
@@ -2328,14 +2374,15 @@ svg {
 .sheet-actions {
   display: flex;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 22px;
 }
 
 .save-record-button {
   flex: 1;
-  min-height: 48px;
-  border-radius: 15px;
-  font-size: 15px;
+  min-height: 52px;
+  border-radius: 16px;
+  font-size: 15.5px;
+  font-weight: 680;
 }
 
 .danger-button {

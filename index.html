@@ -15,7 +15,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
   </head>
   <body>
     <svg class="svg-sprite" aria-hidden="true">
@@ -482,10 +482,12 @@
       <button class="sheet-backdrop" type="button" data-close-sheet="record" aria-label="关闭"></button>
       <section class="sheet record-sheet" role="dialog" aria-modal="true" aria-labelledby="recordSheetTitle">
         <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div>
-            <span class="section-kicker" id="recordSheetKicker">NEW RECORD</span>
-            <h2 id="recordSheetTitle">记一笔</h2>
+        <div class="sheet-header record-sheet-header">
+          <h2 id="recordSheetTitle">记一笔</h2>
+          <div class="record-type-tabs" id="recordTypeTabs" data-index="0">
+            <span class="record-type-indicator"></span>
+            <button class="is-active" type="button" data-record-type="expense">支出</button>
+            <button type="button" data-record-type="income">收入</button>
           </div>
           <button class="icon-button sheet-close" type="button" data-close-sheet="record" aria-label="关闭">
             <svg><use href="#icon-close"></use></svg>
@@ -493,37 +495,42 @@
         </div>
 
         <form id="recordForm">
-          <div class="record-type-tabs" id="recordTypeTabs">
-            <span class="record-type-indicator"></span>
-            <button class="is-active" type="button" data-record-type="expense">支出</button>
-            <button type="button" data-record-type="income">收入</button>
-          </div>
-
-          <div class="amount-panel">
-            <div class="currency-switch" id="currencySwitch">
-              <button class="is-active" type="button" data-currency="MYR">马币 MYR</button>
-              <button type="button" data-currency="CNY">人民币 CNY</button>
-            </div>
-            <div class="amount-input-row">
-              <span id="amountCurrencyMark">RM</span>
-              <input
-                id="amountInput"
-                name="amount"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="0.00"
-                aria-label="金额"
-                required
-              />
+          <div class="amount-hero">
+            <div class="amount-hero-main">
+              <div class="amount-input-row">
+                <span id="amountCurrencyMark">RM</span>
+                <input
+                  id="amountInput"
+                  name="amount"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0.00"
+                  aria-label="金额"
+                  required
+                />
+              </div>
+              <div class="currency-switch" id="currencySwitch" role="group" aria-label="记账币种">
+                <button class="is-active" type="button" data-currency="MYR" aria-label="马币 MYR">MYR</button>
+                <button type="button" data-currency="CNY" aria-label="人民币 CNY">CNY</button>
+              </div>
             </div>
             <p id="amountConversion">输入金额后自动换算</p>
           </div>
 
           <div class="form-block">
             <div class="form-label-row">
-              <span>账户</span>
-              <span id="selectedAccountHint">选择付款方式</span>
+              <span>分类</span>
+            </div>
+            <div class="category-grid" id="categoryChips"></div>
+            <div class="subcategory-wrap">
+              <div class="chip-group subcategory-chips" id="subcategoryChips"></div>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <div class="form-label-row">
+              <span id="accountSectionLabel">付款账户</span>
             </div>
             <div class="chip-group account-chips" id="accountChips">
               <button class="is-active" type="button" data-account="银行卡">银行卡</button>
@@ -534,25 +541,16 @@
             </div>
           </div>
 
-          <div class="form-block">
-            <div class="form-label-row">
-              <span>分类</span>
-              <span>选择细分项</span>
+          <div class="record-meta-group">
+            <div class="form-row">
+              <label class="field-label" for="recordDate">日期</label>
+              <input id="recordDate" type="date" required />
             </div>
-            <div class="category-grid" id="categoryChips"></div>
-            <div class="subcategory-wrap">
-              <div class="chip-group subcategory-chips" id="subcategoryChips"></div>
+
+            <div class="form-row note-field">
+              <label class="field-label" for="noteInput">备注</label>
+              <input id="noteInput" type="text" maxlength="60" placeholder="添加备注（选填）" />
             </div>
-          </div>
-
-          <div class="form-row">
-            <label class="field-label" for="recordDate">日期</label>
-            <input id="recordDate" type="date" required />
-          </div>
-
-          <div class="form-row note-field">
-            <label class="field-label" for="noteInput">备注</label>
-            <input id="noteInput" type="text" maxlength="60" placeholder="例如：Grab 去学校" />
           </div>
 
           <div class="sheet-actions">
@@ -576,6 +574,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=8" defer></script>
+    <script src="./app.js?v=9" defer></script>
   </body>
 </html>

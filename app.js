@@ -68,7 +68,7 @@
     {
       id: "other",
       name: "其他",
-      icon: "•••",
+      icon: "📦",
       color: "#787f78",
       soft: "#ebebe7",
       subcategories: ["其他", "转账"],
@@ -106,7 +106,7 @@
     {
       id: "other-income",
       name: "其他收入",
-      icon: "•••",
+      icon: "🪙",
       color: "#737a73",
       soft: "#ebebe7",
       kind: "income",
@@ -1501,7 +1501,6 @@
       income: isEdit ? "编辑收入" : "记收入",
     };
     $("#recordSheetTitle").textContent = titles[record.type];
-    $("#recordSheetKicker").textContent = isEdit ? "EDIT RECORD" : "NEW RECORD";
     $(".save-record-button").textContent = isEdit ? "保存修改" : "保存账单";
 
     const typeIndex = record.type === "income" ? 1 : 0;
@@ -1519,7 +1518,10 @@
     $$("#accountChips [data-account]").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.account === record.account);
     });
-    $("#selectedAccountHint").textContent = record.type === "income" ? "选择收款账户" : "选择付款方式";
+    const accountLabel = $("#accountSectionLabel");
+    if (accountLabel) {
+      accountLabel.textContent = record.type === "income" ? "收款账户" : "付款账户";
+    }
 
     renderFormCategories();
     renderFormSubcategories();
@@ -1570,8 +1572,8 @@
             type="button"
             data-form-category="${category.id}"
           >
-            <span>${category.icon}</span>
-            ${escapeHtml(category.name)}
+            <span class="category-option-icon">${category.icon}</span>
+            <em class="category-option-name">${escapeHtml(category.name)}</em>
           </button>
         `,
       )
