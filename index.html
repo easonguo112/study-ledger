@@ -9,13 +9,13 @@
     <meta name="apple-mobile-web-app-title" content="留学账本" />
     <meta
       name="description"
-      content="适合马来西亚留学生使用的双币手机记账本，支持生活费周期、垫付回款和每日汇率。"
+      content="适合马来西亚留学生使用的双币手机记账本，支持生活费周期统计和每日汇率。"
     />
     <title>留学账本</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
   </head>
   <body>
     <svg class="svg-sprite" aria-hidden="true">
@@ -35,10 +35,6 @@
       </symbol>
       <symbol id="icon-plus" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14" />
-      </symbol>
-      <symbol id="icon-help-buy" viewBox="0 0 24 24">
-        <path d="M4 8h16l-1 12H5zM8 8a4 4 0 1 1 8 0" />
-        <path d="M8.5 13.5 11 16l4.5-5" />
       </symbol>
       <symbol id="icon-gift" viewBox="0 0 24 24">
         <path d="M3 9h18v4H3zM5 13h14v8H5zM12 9v12" />
@@ -129,10 +125,10 @@
                 <strong id="cycleSpentMYR">RM 0.00</strong>
                 <span class="metric-sub" id="cycleSpentCNY">¥0.00</span>
               </div>
-              <button class="balance-metric balance-metric-action" type="button" data-action="receivables">
-                <span class="metric-label">待回款 <svg class="metric-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></span>
-                <strong id="pendingMYR">RM 0.00</strong>
-                <span class="metric-sub" id="pendingCNY">¥0.00</span>
+              <button class="balance-metric balance-metric-action" type="button" data-go-view="stats">
+                <span class="metric-label">今日花费 <svg class="metric-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></span>
+                <strong id="todaySpentMYR">RM 0.00</strong>
+                <span class="metric-sub" id="todaySpentCNY">¥0.00</span>
               </button>
             </div>
           </article>
@@ -144,24 +140,17 @@
               </span>
               <span>记一笔</span>
             </button>
-            <button class="quick-action" type="button" data-action="record-advance">
-              <span class="quick-icon quick-icon-mint">
-                <svg><use href="#icon-help-buy"></use></svg>
-              </span>
-              <span>帮买垫付</span>
-            </button>
             <button class="quick-action" type="button" data-action="record-allowance">
               <span class="quick-icon quick-icon-sand">
                 <svg><use href="#icon-gift"></use></svg>
               </span>
               <span>临时生活费</span>
             </button>
-            <button class="quick-action" type="button" data-action="receivables">
-              <span class="quick-icon quick-icon-blue">
-                <svg><use href="#icon-wallet"></use></svg>
+            <button class="quick-action" type="button" data-go-view="stats">
+              <span class="quick-icon quick-icon-mint">
+                <svg><use href="#icon-chart"></use></svg>
               </span>
-              <span>待回款</span>
-              <span class="action-badge" id="receivableBadge" hidden>0</span>
+              <span>周期统计</span>
             </button>
           </div>
 
@@ -241,21 +230,68 @@
             </div>
           </div>
 
+          <div class="segmented-filter stats-mode-switch" id="statsModeSwitch">
+            <button class="is-active" type="button" data-stats-mode="cycle">生活费周期</button>
+            <button type="button" data-stats-mode="month">自然月</button>
+          </div>
+
           <div class="month-control">
-            <button class="icon-button" id="statsPrevMonth" type="button" aria-label="上个月">
+            <button class="icon-button" id="statsPrevPeriod" type="button" aria-label="上一周期">
               <svg><use href="#icon-chevron-left"></use></svg>
             </button>
-            <span class="month-title" id="statsMonthLabel">2026年11月</span>
-            <button class="icon-button" id="statsNextMonth" type="button" aria-label="下个月">
+            <button class="month-title" id="statsPeriodLabel" type="button" title="点击回到当前周期">12月20日 - 1月19日</button>
+            <button class="icon-button" id="statsNextPeriod" type="button" aria-label="下一周期">
               <svg><use href="#icon-chevron-right"></use></svg>
             </button>
           </div>
 
           <article class="stats-hero">
-            <span>本月实际花费</span>
+            <div class="stats-hero-head">
+              <span id="statsHeroLabel">本周期花费</span>
+              <span class="stats-period-tag" id="statsPeriodTag">当前周期</span>
+            </div>
             <strong id="statsSpentMYR">RM 0.00</strong>
-            <p>约 <span id="statsSpentCNY">¥0.00</span> · 已扣除回款</p>
-            <div class="stats-compare" id="statsCompare">本月还没有支出</div>
+            <p>约 <span id="statsSpentCNY">¥0.00</span></p>
+            <div class="stats-compare" id="statsCompare">本期还没有支出</div>
+
+            <div class="stats-budget-box" id="statsBudgetBox" hidden>
+              <div class="progress-track">
+                <span class="progress-value" id="statsBudgetProgress"></span>
+              </div>
+              <div class="stats-budget-foot">
+                <span id="statsBudgetUsed">已用 0%</span>
+                <span id="statsBudgetRemain">预算 ¥0.00</span>
+              </div>
+            </div>
+
+            <div class="stats-metrics">
+              <div>
+                <span>日均花费</span>
+                <strong id="statsDailyAvg">RM 0.00</strong>
+                <em id="statsDailyAvgSub">按 1 天计算</em>
+              </div>
+              <div>
+                <span>支出笔数</span>
+                <strong id="statsExpenseCount">0 笔</strong>
+                <em id="statsMaxExpense">最高 RM 0.00</em>
+              </div>
+              <div>
+                <span id="statsThirdMetricLabel">周期结余</span>
+                <strong id="statsThirdMetricValue">¥0.00</strong>
+                <em id="statsThirdMetricSub">生活费额度</em>
+              </div>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="section-kicker">HISTORY</span>
+                <h3 id="periodTrendTitle">近 6 个周期花费对比</h3>
+              </div>
+              <span class="chart-caption" id="periodTrendCaption">点柱切换</span>
+            </div>
+            <div class="trend-chart" id="periodTrendChart"></div>
           </article>
 
           <article class="chart-card">
@@ -282,8 +318,19 @@
                 <span class="section-kicker">DAILY</span>
                 <h3>每日走势</h3>
               </div>
+              <span class="chart-caption" id="dailyChartCaption">周期每日</span>
             </div>
             <div class="daily-chart" id="dailyChart"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="section-kicker">ACCOUNTS</span>
+                <h3>账户支出</h3>
+              </div>
+            </div>
+            <div class="account-bars" id="accountChart"></div>
           </article>
 
           <article class="insight-card" id="insightCard">
@@ -450,7 +497,6 @@
             <span class="record-type-indicator"></span>
             <button class="is-active" type="button" data-record-type="expense">支出</button>
             <button type="button" data-record-type="income">收入</button>
-            <button type="button" data-record-type="advance">帮买垫付</button>
           </div>
 
           <div class="amount-panel">
@@ -499,22 +545,6 @@
             </div>
           </div>
 
-          <div class="form-block advance-field" id="advanceFields" hidden>
-            <label class="field-label" for="reimbursableInput">可收回金额</label>
-            <div class="input-shell">
-              <span id="advanceCurrencyMark">RM</span>
-              <input
-                id="reimbursableInput"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="稍后向朋友收多少"
-              />
-              <button class="all-amount-button" id="allReimbursableButton" type="button">全额</button>
-            </div>
-            <p class="field-help">账单先记为支出，收到款后会自动生成“代收回款”收入。</p>
-          </div>
-
           <div class="form-row">
             <label class="field-label" for="recordDate">日期</label>
             <input id="recordDate" type="date" required />
@@ -533,28 +563,6 @@
       </section>
     </div>
 
-    <div class="sheet-layer" id="receivableSheetLayer" aria-hidden="true">
-      <button class="sheet-backdrop" type="button" data-close-sheet="receivable" aria-label="关闭"></button>
-      <section class="sheet compact-sheet" role="dialog" aria-modal="true" aria-labelledby="receivableSheetTitle">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div>
-            <span class="section-kicker">TO COLLECT</span>
-            <h2 id="receivableSheetTitle">待回款</h2>
-          </div>
-          <button class="icon-button sheet-close" type="button" data-close-sheet="receivable" aria-label="关闭">
-            <svg><use href="#icon-close"></use></svg>
-          </button>
-        </div>
-        <div class="receivable-summary">
-          <span>合计待收</span>
-          <strong id="receivableTotal">RM 0.00</strong>
-          <p id="receivableTotalCNY">¥0.00</p>
-        </div>
-        <div class="receivable-list" id="receivableList"></div>
-      </section>
-    </div>
-
     <div class="confirm-layer" id="confirmLayer" aria-hidden="true">
       <button class="confirm-backdrop" type="button" data-confirm-cancel aria-label="取消"></button>
       <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -568,6 +576,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=7" defer></script>
+    <script src="./app.js?v=8" defer></script>
   </body>
 </html>

@@ -1,11 +1,11 @@
-const CACHE_NAME = "study-ledger-v7";
+const CACHE_NAME = "study-ledger-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./styles.css?v=7",
+  "./styles.css?v=8",
   "./app.js",
-  "./app.js?v=7",
+  "./app.js?v=8",
   "./manifest.webmanifest",
   "./icon.svg",
 ];

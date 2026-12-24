@@ -95,15 +95,6 @@
       subcategories: ["临时生活费", "红包"],
     },
     {
-      id: "reimbursement",
-      name: "代收回款",
-      icon: "🤝",
-      color: "#567b9e",
-      soft: "#e5edf4",
-      kind: "reimbursement",
-      subcategories: ["朋友回款"],
-    },
-    {
       id: "part-time",
       name: "兼职",
       icon: "💼",
@@ -143,6 +134,8 @@
   const ui = {
     view: "home",
     billsMonth: startOfMonth(new Date()),
+    statsMode: "cycle",
+    statsCycleOffset: 0,
     statsMonth: startOfMonth(new Date()),
     billFilter: "all",
     record: null,
@@ -227,8 +220,6 @@
 
     $("#recordForm").addEventListener("submit", handleRecordSubmit);
     $("#amountInput").addEventListener("input", handleAmountInput);
-    $("#reimbursableInput").addEventListener("input", updateAmountConversion);
-    $("#allReimbursableButton").addEventListener("click", setFullReimbursable);
     $("#deleteRecordButton").addEventListener("click", deleteEditingRecord);
 
     $("#allowanceForm").addEventListener("submit", handleAllowanceSettings);
@@ -296,6 +287,7 @@
         saveState();
         renderSettings();
         renderHome();
+        renderStats();
       }
       return;
     }
@@ -325,15 +317,34 @@
       return;
     }
 
-    const transaction = event.target.closest("[data-record-id]");
-    if (transaction) {
-      openEditRecord(transaction.dataset.recordId);
+    const statsMode = event.target.closest("[data-stats-mode]");
+    if (statsMode) {
+      const nextMode = statsMode.dataset.statsMode;
+      if (["cycle", "month"].includes(nextMode) && ui.statsMode !== nextMode) {
+        ui.statsMode = nextMode;
+        renderStats();
+      }
       return;
     }
 
-    const settle = event.target.closest("[data-settle-id]");
-    if (settle) {
-      settleReceivable(settle.dataset.settleId);
+    const trendBar = event.target.closest("[data-trend-offset], [data-trend-month]");
+    if (trendBar) {
+      if (trendBar.dataset.trendOffset !== undefined) {
+        ui.statsCycleOffset = Number(trendBar.dataset.trendOffset);
+        renderStats();
+      } else if (trendBar.dataset.trendMonth) {
+        const [year, month] = trendBar.dataset.trendMonth.split("-").map(Number);
+        if (year && month) {
+          ui.statsMonth = new Date(year, month - 1, 1);
+          renderStats();
+        }
+      }
+      return;
+    }
+
+    const transaction = event.target.closest("[data-record-id]");
+    if (transaction) {
+      openEditRecord(transaction.dataset.recordId);
       return;
     }
 
@@ -370,15 +381,42 @@
       return;
     }
 
-    if (event.target.closest("#statsPrevMonth")) {
-      ui.statsMonth = shiftMonth(ui.statsMonth, -1);
+    if (event.target.closest("#statsPrevPeriod")) {
+      if (ui.statsMode === "cycle") {
+        ui.statsCycleOffset -= 1;
+      } else {
+        ui.statsMonth = shiftMonth(ui.statsMonth, -1);
+      }
       renderStats();
       return;
     }
 
-    if (event.target.closest("#statsNextMonth")) {
-      ui.statsMonth = shiftMonth(ui.statsMonth, 1);
+    if (event.target.closest("#statsNextPeriod")) {
+      if (ui.statsMode === "cycle") {
+        ui.statsCycleOffset += 1;
+      } else {
+        ui.statsMonth = shiftMonth(ui.statsMonth, 1);
+      }
       renderStats();
+      return;
+    }
+
+    if (event.target.closest("#statsPeriodLabel")) {
+      if (ui.statsMode === "cycle" && ui.statsCycleOffset !== 0) {
+        ui.statsCycleOffset = 0;
+        renderStats();
+        showToast("已回到当前生活费周期");
+      } else if (ui.statsMode === "month") {
+        const currentMonth = startOfMonth(new Date());
+        if (
+          ui.statsMonth.getFullYear() !== currentMonth.getFullYear() ||
+          ui.statsMonth.getMonth() !== currentMonth.getMonth()
+        ) {
+          ui.statsMonth = currentMonth;
+          renderStats();
+          showToast("已回到本月");
+        }
+      }
     }
   }
 
@@ -386,8 +424,6 @@
     if (event.key === "Escape") {
       if ($("#confirmLayer").classList.contains("is-open")) {
         closeConfirm(false);
-      } else if ($("#receivableSheetLayer").classList.contains("is-open")) {
-        closeSheetByName("receivable");
       } else if ($("#recordSheetLayer").classList.contains("is-open")) {
         closeSheetByName("record");
       }
@@ -713,15 +749,11 @@
   function handleQuickAction(action) {
     if (action === "record-expense") {
       openRecord("expense");
-    } else if (action === "record-advance") {
-      openRecord("advance");
     } else if (action === "record-allowance") {
       openRecord("income", {
         categoryId: "temp-allowance",
         currency: state.settings.allowanceCurrency,
       });
-    } else if (action === "receivables") {
-      openReceivables();
     }
   }
 
@@ -753,12 +785,12 @@
     const baseAllowance =
       totals.fixedAllowanceIncome > 0 ? totals.fixedAllowanceIncome : configuredAllowanceMYR;
     const effectiveAllowance = baseAllowance + totals.tempAllowanceIncome;
-    const availableMYR = effectiveAllowance - totals.netExpense;
+    const availableMYR = effectiveAllowance - totals.expense;
     const availableCNY = availableMYR * rate;
     const usedPercent =
       effectiveAllowance > 0
-        ? clamp((totals.netExpense / effectiveAllowance) * 100, 0, 100)
-        : totals.netExpense > 0
+        ? clamp((totals.expense / effectiveAllowance) * 100, 0, 100)
+        : totals.expense > 0
           ? 100
           : 0;
 
@@ -786,21 +818,20 @@
             }`
           : "点击设置生活费";
 
-    $("#cycleSpentMYR").textContent = rmFormat(totals.netExpense);
-    $("#cycleSpentCNY").textContent = cnyFormat(totals.netExpense * rate);
-    $("#pendingMYR").textContent = rmFormat(totals.pending);
-    $("#pendingCNY").textContent = cnyFormat(totals.pending * rate);
+    const todayKey = toDateKey(new Date());
+    const todayExpenseMYR = state.transactions
+      .filter((transaction) => transaction.type === "expense" && transaction.date === todayKey)
+      .reduce((sum, transaction) => sum + (transaction.amountMYR || 0), 0);
+
+    $("#cycleSpentMYR").textContent = rmFormat(totals.expense);
+    $("#cycleSpentCNY").textContent = cnyFormat(totals.expense * rate);
+    $("#todaySpentMYR").textContent = rmFormat(todayExpenseMYR);
+    $("#todaySpentCNY").textContent = cnyFormat(todayExpenseMYR * rate);
 
     const recent = sortTransactions(state.transactions).slice(0, 5);
     $("#recentList").innerHTML = recent.length
       ? `<div class="glass-list">${recent.map((transaction, index) => transactionMarkup(transaction, index)).join("")}</div>`
       : emptyStateMarkup("还没有账单", "点一下“记一笔”，第一笔很快就能完成。");
-
-    const receivableCount = state.transactions.filter(
-      (transaction) => transaction.type === "expense" && transaction.kind === "advance" && !transaction.settled,
-    ).length;
-    $("#receivableBadge").hidden = receivableCount === 0;
-    $("#receivableBadge").textContent = receivableCount > 9 ? "9+" : String(receivableCount);
   }
 
   function renderBills() {
@@ -869,57 +900,270 @@
   }
 
   function renderStats() {
-    const monthTransactions = transactionsInMonth(ui.statsMonth);
-    const totals = sumTransactions(monthTransactions);
-    const actualSpend = Math.max(0, totals.expense - totals.reimbursementIncome);
+    const isCycle = ui.statsMode === "cycle";
     const rate = getActiveRate();
+    const today = startOfDay(new Date());
+    const primaryIsCNY = state.settings.allowanceCurrency === "CNY";
 
-    $("#statsMonthLabel").textContent = formatMonthTitle(ui.statsMonth);
+    $$("#statsModeSwitch [data-stats-mode]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.statsMode === ui.statsMode);
+    });
+
+    const period = isCycle ? getCycleByOffset(ui.statsCycleOffset) : getMonthPeriod(ui.statsMonth);
+    const prevPeriod = isCycle
+      ? getCycleByOffset(ui.statsCycleOffset - 1)
+      : getMonthPeriod(shiftMonth(ui.statsMonth, -1));
+    const status = getPeriodStatus(period, today);
+
+    const periodTransactions = transactionsInRange(period.start, period.end);
+    const totals = sumTransactions(periodTransactions);
+    const expenses = periodTransactions.filter((transaction) => transaction.type === "expense");
+    const actualSpend = totals.expense;
+
+    const prevTotals = sumTransactions(transactionsInRange(prevPeriod.start, prevPeriod.end));
+    const previousSpend = prevTotals.expense;
+
+    $("#statsPrevPeriod").setAttribute("aria-label", isCycle ? "上一周期" : "上个月");
+    $("#statsNextPeriod").setAttribute("aria-label", isCycle ? "下一周期" : "下个月");
+    $("#statsPeriodLabel").textContent = isCycle
+      ? formatCycleTitle(period.start, period.end)
+      : formatMonthTitle(ui.statsMonth);
+    $("#statsHeroLabel").textContent = isCycle
+      ? status.state === "current"
+        ? "本周期花费"
+        : "该周期花费"
+      : status.state === "current"
+        ? "本月花费"
+        : "该月花费";
+
+    const periodTag = $("#statsPeriodTag");
+    if (isCycle) {
+      if (status.state === "current") {
+        periodTag.textContent = `当前周期 · 剩 ${status.remainingDays} 天`;
+      } else if (status.state === "past") {
+        periodTag.textContent = `历史周期 · 共 ${period.days} 天`;
+      } else {
+        periodTag.textContent = `未来周期 · 共 ${period.days} 天`;
+      }
+    } else if (status.state === "current") {
+      periodTag.textContent = `本月 · 已过 ${status.elapsedDays} 天`;
+    } else if (status.state === "past") {
+      periodTag.textContent = `历史月份 · ${period.days} 天`;
+    } else {
+      periodTag.textContent = `未来月份 · ${period.days} 天`;
+    }
+
     $("#statsSpentMYR").textContent = rmFormat(actualSpend);
     $("#statsSpentCNY").textContent = cnyFormat(actualSpend * rate);
     $("#donutTotal").textContent = rmCompact(actualSpend);
 
-    const previousMonth = shiftMonth(ui.statsMonth, -1);
-    const previousTotals = sumTransactions(transactionsInMonth(previousMonth));
-    const previousSpend = Math.max(0, previousTotals.expense - previousTotals.reimbursementIncome);
+    const unitText = isCycle ? "上周期" : "上月";
     const compare = $("#statsCompare");
     if (previousSpend <= 0) {
       compare.classList.remove("is-up");
-      compare.textContent = actualSpend > 0 ? "上个月暂无支出，暂无可比数据" : "本月还没有支出";
+      compare.textContent =
+        actualSpend > 0 ? `${unitText}暂无支出，暂无可比数据` : `${isCycle ? "本期" : "本月"}还没有支出`;
     } else {
       const difference = ((actualSpend - previousSpend) / previousSpend) * 100;
       compare.classList.toggle("is-up", difference > 0);
       compare.textContent =
         difference > 0
-          ? `比上月多 ${Math.abs(difference).toFixed(0)}%`
+          ? `比${unitText}多 ${Math.abs(difference).toFixed(0)}%`
           : difference < 0
-            ? `比上月少 ${Math.abs(difference).toFixed(0)}%`
-            : "与上月基本持平";
+            ? `比${unitText}少 ${Math.abs(difference).toFixed(0)}%`
+            : `与${unitText}基本持平`;
+    }
+
+    const configuredAllowanceMYR = currencyToMYR(
+      state.settings.allowanceAmount,
+      state.settings.allowanceCurrency,
+      rate,
+    );
+    const baseAllowance =
+      totals.fixedAllowanceIncome > 0 ? totals.fixedAllowanceIncome : configuredAllowanceMYR;
+    const effectiveAllowance = baseAllowance + totals.tempAllowanceIncome;
+    const hasCycleBudget = isCycle && effectiveAllowance > 0;
+
+    const budgetBox = $("#statsBudgetBox");
+    budgetBox.hidden = !hasCycleBudget;
+    if (hasCycleBudget) {
+      const ratio = (actualSpend / effectiveAllowance) * 100;
+      const isOver = actualSpend > effectiveAllowance;
+      const progressBar = $("#statsBudgetProgress");
+      progressBar.style.width = `${clamp(ratio, 0, 100)}%`;
+      progressBar.classList.toggle("is-over", isOver);
+      $("#statsBudgetUsed").textContent = isOver
+        ? `已超支 ${(ratio - 100).toFixed(0)}%`
+        : `已使用 ${ratio.toFixed(0)}%`;
+      $("#statsBudgetRemain").textContent = `生活费 ${
+        primaryIsCNY ? cnyFormat(effectiveAllowance * rate) : rmFormat(effectiveAllowance)
+      }`;
+    }
+
+    const divisor =
+      status.state === "current"
+        ? Math.max(1, status.elapsedDays)
+        : status.state === "past"
+          ? period.days
+          : 0;
+    const dailyAvg = divisor > 0 ? actualSpend / divisor : 0;
+    const maxExpense = expenses.reduce((max, item) => Math.max(max, item.amountMYR || 0), 0);
+
+    $("#statsDailyAvg").textContent = rmFormat(dailyAvg);
+    $("#statsDailyAvgSub").textContent = divisor > 0 ? `按 ${divisor} 天计算` : "尚未开始";
+    $("#statsExpenseCount").textContent = `${expenses.length} 笔`;
+    $("#statsMaxExpense").textContent = expenses.length ? `最高 ${rmFormat(maxExpense)}` : "暂无支出";
+
+    const thirdLabel = $("#statsThirdMetricLabel");
+    const thirdValue = $("#statsThirdMetricValue");
+    const thirdSub = $("#statsThirdMetricSub");
+    thirdValue.classList.remove("is-positive", "is-negative");
+
+    if (hasCycleBudget) {
+      const remainMYR = effectiveAllowance - actualSpend;
+      const remainCNY = remainMYR * rate;
+      const isOver = remainMYR < 0;
+      thirdLabel.textContent = isOver ? "周期超支" : "周期结余";
+      thirdValue.textContent = primaryIsCNY
+        ? cnyFormat(Math.abs(remainCNY))
+        : rmFormat(Math.abs(remainMYR));
+      thirdValue.classList.add(isOver ? "is-negative" : "is-positive");
+      thirdSub.textContent = primaryIsCNY
+        ? `约 ${rmFormat(Math.abs(remainMYR))}`
+        : `约 ${cnyFormat(Math.abs(remainCNY))}`;
+    } else {
+      thirdLabel.textContent = isCycle ? "周期收入" : "本月收入";
+      thirdValue.textContent = rmFormat(totals.income);
+      thirdSub.textContent = `约 ${cnyFormat(totals.income * rate)}`;
     }
 
     const categoryTotals = new Map();
-    monthTransactions
-      .filter((transaction) => transaction.type === "expense")
-      .forEach((transaction) => {
-        categoryTotals.set(
-          transaction.categoryId,
-          (categoryTotals.get(transaction.categoryId) || 0) + transaction.amountMYR,
-        );
-      });
+    expenses.forEach((transaction) => {
+      categoryTotals.set(
+        transaction.categoryId,
+        (categoryTotals.get(transaction.categoryId) || 0) + transaction.amountMYR,
+      );
+    });
 
     const categories = Array.from(categoryTotals.entries())
       .map(([id, amount]) => ({ category: getCategory(id), amount }))
       .sort((a, b) => b.amount - a.amount);
-    const chartTotal = categories.reduce((sum, item) => sum + item.amount, 0);
-    renderDonut(categories, chartTotal);
-    renderDailyChart(monthTransactions);
-    renderInsight(monthTransactions, categories, actualSpend);
+
+    renderPeriodTrend(isCycle, configuredAllowanceMYR);
+    renderDonut(categories, actualSpend);
+    const dailySeries = renderDailyChart(period, expenses);
+    renderAccountChart(expenses, actualSpend);
+    renderInsight({
+      isCycle,
+      status,
+      categories,
+      actualSpend,
+      effectiveAllowance,
+      dailySeries,
+      rate,
+      primaryIsCNY,
+    });
+  }
+
+  function formatTrendValue(amount) {
+    if (amount <= 0) return "0";
+    if (amount >= 100000) return `${Math.round(amount / 1000)}k`;
+    if (amount >= 10000) return `${(amount / 1000).toFixed(1)}k`;
+    return String(Math.round(amount));
+  }
+
+  function renderPeriodTrend(isCycle, configuredAllowanceMYR) {
+    const container = $("#periodTrendChart");
+    const caption = $("#periodTrendCaption");
+    $("#periodTrendTitle").textContent = isCycle ? "近 6 个周期花费对比" : "近 6 个月花费对比";
+    const items = [];
+
+    if (isCycle) {
+      const endOffset = ui.statsCycleOffset <= 0 && ui.statsCycleOffset >= -5 ? 0 : ui.statsCycleOffset;
+      for (let offset = endOffset - 5; offset <= endOffset; offset += 1) {
+        const cycle = getCycleByOffset(offset);
+        const amount = sumTransactions(transactionsInRange(cycle.start, cycle.end)).expense;
+        items.push({
+          label: `${cycle.start.getMonth() + 1}/${cycle.start.getDate()}`,
+          amount,
+          isActive: offset === ui.statsCycleOffset,
+          attr: `data-trend-offset="${offset}"`,
+          title: `${formatCycleTitle(cycle.start, cycle.end)}：${rmFormat(amount)}`,
+        });
+      }
+    } else {
+      const currentMonth = startOfMonth(new Date());
+      const monthDiff =
+        (ui.statsMonth.getFullYear() - currentMonth.getFullYear()) * 12 +
+        (ui.statsMonth.getMonth() - currentMonth.getMonth());
+      const anchor = monthDiff <= 0 && monthDiff >= -5 ? currentMonth : ui.statsMonth;
+      for (let i = -5; i <= 0; i += 1) {
+        const monthDate = shiftMonth(anchor, i);
+        const amount = sumTransactions(transactionsInMonth(monthDate)).expense;
+        const isActive =
+          monthDate.getFullYear() === ui.statsMonth.getFullYear() &&
+          monthDate.getMonth() === ui.statsMonth.getMonth();
+        const key = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, "0")}`;
+        items.push({
+          label: `${monthDate.getMonth() + 1}月`,
+          amount,
+          isActive,
+          attr: `data-trend-month="${key}"`,
+          title: `${formatMonthTitle(monthDate)}：${rmFormat(amount)}`,
+        });
+      }
+    }
+
+    const maxAmount = Math.max(...items.map((item) => item.amount), 0);
+    const showBudgetLine =
+      isCycle && configuredAllowanceMYR > 0 && maxAmount > 0 && configuredAllowanceMYR <= maxAmount * 1.45;
+    const ceiling = Math.max(maxAmount, showBudgetLine ? configuredAllowanceMYR * 1.08 : 1);
+    const trackHeightPx = 104;
+    const trackBottomPx = 23;
+    const budgetRatio = showBudgetLine ? clamp(configuredAllowanceMYR / ceiling, 0.08, 0.94) : 0;
+    const budgetBottomPx = trackBottomPx + budgetRatio * trackHeightPx;
+
+    if (showBudgetLine) {
+      caption.innerHTML = `<span class="trend-legend-dash" aria-hidden="true"></span>预算 ${escapeHtml(rmCompact(configuredAllowanceMYR))}`;
+    } else if (isCycle && configuredAllowanceMYR > 0) {
+      caption.textContent = `预算 ${rmCompact(configuredAllowanceMYR)} · 单位 RM`;
+    } else {
+      caption.textContent = "单位 RM · 点柱切换";
+    }
+
+    container.innerHTML = `
+      ${
+        showBudgetLine
+          ? `<div class="trend-budget-line" style="bottom:${budgetBottomPx.toFixed(1)}px" aria-hidden="true"></div>`
+          : ""
+      }
+      ${items
+        .map((item, index) => {
+          const height = item.amount > 0 ? Math.max(8, (item.amount / ceiling) * 100) : 4;
+          const isOver = isCycle && configuredAllowanceMYR > 0 && item.amount > configuredAllowanceMYR;
+          return `
+            <button
+              class="trend-bar-btn ${item.isActive ? "is-active" : ""} ${isOver ? "is-over" : ""}"
+              type="button"
+              ${item.attr}
+              title="${escapeHtml(item.title)}"
+            >
+              <span class="trend-bar-value">${formatTrendValue(item.amount)}</span>
+              <span class="trend-bar-track">
+                <span class="trend-bar-fill" style="height:${height.toFixed(1)}%;animation-delay:${index * 35}ms"></span>
+              </span>
+              <span class="trend-bar-label">${escapeHtml(item.label)}</span>
+            </button>
+          `;
+        })
+        .join("")}
+    `;
   }
 
   function renderDonut(categories, total) {
     const donut = $("#categoryDonut");
     if (!total) {
-      donut.style.background = "conic-gradient(rgba(32, 47, 40, 0.1) 0 100%)";
+      donut.style.background = "conic-gradient(rgba(15, 23, 42, 0.08) 0 100%)";
       $("#categoryLegend").innerHTML = '<span class="field-help">还没有分类数据</span>';
       return;
     }
@@ -933,75 +1177,163 @@
     donut.style.background = `conic-gradient(${segments.join(",")})`;
 
     $("#categoryLegend").innerHTML = categories
-      .slice(0, 5)
-      .map(
-        ({ category, amount }) => `
+      .map(({ category, amount }) => {
+        const percent = Math.max(1, Math.round((amount / total) * 100));
+        return `
           <div class="legend-item">
             <span class="legend-dot" style="--legend-color:${category.color}"></span>
             <span class="legend-label">${escapeHtml(category.name)}</span>
+            <span class="legend-percent">${percent}%</span>
             <span class="legend-amount">${rmCompact(amount)}</span>
-          </div>
-        `,
-      )
-      .join("");
-  }
-
-  function renderDailyChart(transactions) {
-    const year = ui.statsMonth.getFullYear();
-    const month = ui.statsMonth.getMonth();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daily = Array.from({ length: daysInMonth }, () => 0);
-
-    transactions
-      .filter((transaction) => transaction.type === "expense")
-      .forEach((transaction) => {
-        const date = parseDateKey(transaction.date);
-        if (date && date.getMonth() === month && date.getFullYear() === year) {
-          daily[date.getDate() - 1] += transaction.amountMYR;
-        }
-      });
-
-    const max = Math.max(...daily, 1);
-    const today = new Date();
-    $("#dailyChart").innerHTML = daily
-      .map((amount, index) => {
-        const height = amount > 0 ? Math.max(4, (amount / max) * 88) : 4;
-        const isToday =
-          today.getFullYear() === year && today.getMonth() === month && today.getDate() === index + 1;
-        const showLabel = index === 0 || (index + 1) % 5 === 0;
-        return `
-          <div class="daily-bar-wrap" title="${index + 1}日：${rmFormat(amount)}">
-            <span
-              class="daily-bar ${isToday ? "is-today" : ""}"
-              style="height:${height}%;animation-delay:${index * 14}ms"
-            ></span>
-            <span class="daily-bar-label">${showLabel ? index + 1 : ""}</span>
           </div>
         `;
       })
       .join("");
   }
 
-  function renderInsight(transactions, categories, actualSpend) {
+  function renderDailyChart(period, expenses) {
+    const daily = Array.from({ length: period.days }, (_, index) => {
+      const date = new Date(
+        period.start.getFullYear(),
+        period.start.getMonth(),
+        period.start.getDate() + index,
+      );
+      return {
+        date,
+        key: toDateKey(date),
+        amount: 0,
+      };
+    });
+    const byKey = new Map(daily.map((entry) => [entry.key, entry]));
+
+    expenses.forEach((transaction) => {
+      const entry = byKey.get(transaction.date);
+      if (entry) entry.amount += transaction.amountMYR || 0;
+    });
+
+    const max = Math.max(...daily.map((item) => item.amount), 1);
+    const todayKey = toDateKey(new Date());
+    const isCycle = ui.statsMode === "cycle";
+    $("#dailyChartCaption").textContent = isCycle
+      ? `${period.start.getMonth() + 1}/${period.start.getDate()} - ${period.end.getMonth() + 1}/${period.end.getDate()}`
+      : `${period.days} 天`;
+
+    $("#dailyChart").innerHTML = daily
+      .map((item, index) => {
+        const height = item.amount > 0 ? Math.max(5, (item.amount / max) * 86) : 4;
+        const isToday = item.key === todayKey;
+        const isLast = index === daily.length - 1;
+        const showLabel = index === 0 || isLast || (index % 6 === 0 && daily.length - 1 - index >= 3);
+        const label = isCycle
+          ? `${item.date.getMonth() + 1}/${item.date.getDate()}`
+          : String(item.date.getDate());
+        return `
+          <div class="daily-bar-wrap" title="${item.date.getMonth() + 1}月${item.date.getDate()}日：${rmFormat(item.amount)}">
+            <span
+              class="daily-bar ${isToday ? "is-today" : ""}"
+              style="height:${height}%;animation-delay:${index * 12}ms"
+            ></span>
+            <span class="daily-bar-label">${showLabel ? label : ""}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    return daily;
+  }
+
+  function renderAccountChart(expenses, totalSpend) {
+    const container = $("#accountChart");
+    if (!totalSpend || !expenses.length) {
+      container.innerHTML = '<span class="field-help">还没有账户支出数据</span>';
+      return;
+    }
+
+    const accountMap = new Map();
+    expenses.forEach((transaction) => {
+      const name = transaction.account || "其他";
+      const current = accountMap.get(name) || { name, amount: 0, count: 0 };
+      current.amount += transaction.amountMYR || 0;
+      current.count += 1;
+      accountMap.set(name, current);
+    });
+
+    const list = Array.from(accountMap.values()).sort((a, b) => b.amount - a.amount);
+    container.innerHTML = list
+      .map((item) => {
+        const percent = Math.max(1, Math.round((item.amount / totalSpend) * 100));
+        return `
+          <div class="account-bar-item">
+            <div class="account-bar-head">
+              <span><strong>${escapeHtml(item.name)}</strong> · ${item.count} 笔</span>
+              <span><em>${percent}%</em> <strong>${rmFormat(item.amount)}</strong></span>
+            </div>
+            <div class="account-bar-track">
+              <span class="account-bar-fill" style="width:${clamp(percent, 3, 100)}%"></span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderInsight({
+    isCycle,
+    status,
+    categories,
+    actualSpend,
+    effectiveAllowance,
+    dailySeries,
+    rate,
+    primaryIsCNY,
+  }) {
     const insight = $("#insightCard");
-    if (!actualSpend || !transactions.length) {
+    if (!actualSpend || !categories.length) {
       insight.innerHTML = `
         <span class="insight-spark">✦</span>
         <div>
           <strong>记账小提示</strong>
-          <p>开始记录后，这里会自动总结你的消费习惯。</p>
+          <p>开始记录后，这里会自动总结你在每个生活费周期的消费节奏。</p>
         </div>
       `;
       return;
     }
 
     const top = categories[0];
-    const percentages = Math.round((top.amount / categories.reduce((sum, item) => sum + item.amount, 0)) * 100);
+    const topPct = Math.round((top.amount / actualSpend) * 100);
+    const peakDay = dailySeries.reduce(
+      (best, item) => (item.amount > best.amount ? item : best),
+      { amount: 0, date: null },
+    );
+    const parts = [`${top.category.name}是最大支出类别，占全部支出的 ${topPct}%`];
+
+    if (peakDay.date && peakDay.amount > 0) {
+      parts.push(
+        `单日最高在 ${peakDay.date.getMonth() + 1}月${peakDay.date.getDate()}日（${rmFormat(peakDay.amount)}）`,
+      );
+    }
+
+    if (isCycle && status.state === "current" && effectiveAllowance > 0) {
+      const remainMYR = effectiveAllowance - actualSpend;
+      if (remainMYR < 0) {
+        const overText = primaryIsCNY
+          ? cnyFormat(Math.abs(remainMYR * rate))
+          : rmFormat(Math.abs(remainMYR));
+        parts.push(`本周期已超出生活费额度 ${overText}`);
+      } else if (status.remainingDays > 0) {
+        const perDayMYR = remainMYR / status.remainingDays;
+        const perDayText = primaryIsCNY
+          ? `${cnyFormat(perDayMYR * rate)}（约 ${rmFormat(perDayMYR)}）`
+          : `${rmFormat(perDayMYR)}（约 ${cnyFormat(perDayMYR * rate)}）`;
+        parts.push(`距周期结束还有 ${status.remainingDays} 天，剩余日均可花约 ${perDayText}`);
+      }
+    }
+
     insight.innerHTML = `
       <span class="insight-spark">✦</span>
       <div>
-        <strong>本月消费观察</strong>
-        <p>${escapeHtml(top.category.name)}是最大支出类别，占全部支出的 ${percentages}%。实际花费已扣除收到的垫付款。</p>
+        <strong>${isCycle ? "周期消费观察" : "月度消费观察"}</strong>
+        <p>${escapeHtml(parts.join("；"))}。</p>
       </div>
     `;
   }
@@ -1067,20 +1399,8 @@
     const metaParts = [category.name, transaction.subcategory, transaction.account].filter(
       (item, index, list) => item && list.indexOf(item) === index,
     );
-    const typeClass =
-      transaction.type === "income"
-        ? "is-income"
-        : transaction.kind === "advance"
-          ? "is-advance"
-          : "is-expense";
+    const typeClass = transaction.type === "income" ? "is-income" : "is-expense";
     const sign = transaction.type === "income" ? "+" : "-";
-
-    let tag = "";
-    if (transaction.kind === "advance") {
-      tag = transaction.settled
-        ? '<span class="reimbursable-tag is-settled">已回款</span>'
-        : `<span class="reimbursable-tag">待收 ${formatOriginalCurrency(transaction.reimbursable, transaction.currency)}</span>`;
-    }
 
     return `
       <span
@@ -1094,7 +1414,6 @@
         </span>
         <span class="transaction-subrow">
           <span class="transaction-meta">${escapeHtml(metaParts.join(" · "))}</span>
-          ${tag}
         </span>
       </span>
       <span class="transaction-amount ${typeClass}">
@@ -1115,7 +1434,7 @@
   }
 
   function openRecord(type = "expense", options = {}) {
-    const normalizedType = ["expense", "income", "advance"].includes(type) ? type : "expense";
+    const normalizedType = type === "income" ? "income" : "expense";
     const defaultCategory =
       normalizedType === "income"
         ? (options.categoryId ? getIncomeCategory(options.categoryId) : INCOME_CATEGORIES[0])
@@ -1138,7 +1457,6 @@
     $("#recordForm").reset();
     $("#recordDate").value = toDateKey(new Date());
     $("#amountConversion").textContent = "输入金额后自动换算";
-    $("#reimbursableInput").value = "";
     $("#deleteRecordButton").hidden = true;
     updateRecordSheet();
     openSheet("record");
@@ -1148,23 +1466,26 @@
     const transaction = state.transactions.find((item) => item.id === id);
     if (!transaction) return;
 
-    const type = transaction.kind === "advance" ? "advance" : transaction.type;
-    const category = getCategory(transaction.categoryId);
+    const type = transaction.type === "income" ? "income" : "expense";
+    const category =
+      type === "income"
+        ? getIncomeCategory(transaction.categoryId)
+        : getExpenseCategory(transaction.categoryId);
     ui.record = {
       editId: transaction.id,
       type,
       currency: transaction.currency || "MYR",
       account: ACCOUNTS.includes(transaction.account) ? transaction.account : "银行卡",
-      categoryId: transaction.categoryId,
-      subcategory: transaction.subcategory || category.subcategories[0],
+      categoryId: category.id,
+      subcategory: category.subcategories.includes(transaction.subcategory)
+        ? transaction.subcategory
+        : category.subcategories[0],
     };
 
     $("#recordForm").reset();
     $("#amountInput").value = String(transaction.amount);
     $("#recordDate").value = transaction.date;
     $("#noteInput").value = transaction.note || "";
-    $("#reimbursableInput").value =
-      transaction.kind === "advance" ? String(transaction.reimbursable || "") : "";
     $("#deleteRecordButton").hidden = false;
     updateRecordSheet();
     updateAmountConversion();
@@ -1178,13 +1499,12 @@
     const titles = {
       expense: isEdit ? "编辑账单" : "记一笔",
       income: isEdit ? "编辑收入" : "记收入",
-      advance: isEdit ? "编辑垫付" : "帮买垫付",
     };
     $("#recordSheetTitle").textContent = titles[record.type];
     $("#recordSheetKicker").textContent = isEdit ? "EDIT RECORD" : "NEW RECORD";
     $(".save-record-button").textContent = isEdit ? "保存修改" : "保存账单";
 
-    const typeIndex = ["expense", "income", "advance"].indexOf(record.type);
+    const typeIndex = record.type === "income" ? 1 : 0;
     $("#recordTypeTabs").dataset.index = String(typeIndex);
     $$("#recordTypeTabs [data-record-type]").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.recordType === record.type);
@@ -1194,27 +1514,24 @@
       button.classList.toggle("is-active", button.dataset.currency === record.currency);
     });
     $("#amountCurrencyMark").textContent = record.currency === "MYR" ? "RM" : "¥";
-    $("#advanceCurrencyMark").textContent = record.currency === "MYR" ? "RM" : "¥";
-    $("#amountInput").placeholder = record.currency === "MYR" ? "0.00" : "0.00";
+    $("#amountInput").placeholder = "0.00";
 
     $$("#accountChips [data-account]").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.account === record.account);
     });
-    $("#selectedAccountHint").textContent =
-      record.type === "income" ? "选择收款账户" : record.type === "advance" ? "选择垫付账户" : "选择付款方式";
+    $("#selectedAccountHint").textContent = record.type === "income" ? "选择收款账户" : "选择付款方式";
 
-    $("#advanceFields").hidden = record.type !== "advance";
     renderFormCategories();
     renderFormSubcategories();
     updateAmountConversion();
   }
 
   function setRecordType(type) {
-    if (!ui.record || !["expense", "income", "advance"].includes(type)) return;
+    if (!ui.record || !["expense", "income"].includes(type)) return;
     ui.record.type = type;
 
     if (type === "income") {
-      if (!getIncomeCategory(ui.record.categoryId)) {
+      if (!INCOME_CATEGORIES.some((item) => item.id === ui.record.categoryId)) {
         ui.record.categoryId = INCOME_CATEGORIES[0].id;
         ui.record.subcategory = INCOME_CATEGORIES[0].subcategories[0];
       }
@@ -1224,7 +1541,7 @@
       ) {
         ui.record.currency = state.settings.allowanceCurrency;
       }
-    } else if (!getExpenseCategory(ui.record.categoryId)) {
+    } else if (!EXPENSE_CATEGORIES.some((item) => item.id === ui.record.categoryId)) {
       ui.record.categoryId = "food";
       ui.record.subcategory = "午餐";
     }
@@ -1317,18 +1634,6 @@
     } else {
       $("#amountConversion").textContent = `约 RM ${numberFormat(amount / rate)} · 参考汇率`;
     }
-
-    if (ui.record.type === "advance") {
-      const reimbursable = parseAmount($("#reimbursableInput").value);
-      if (reimbursable > amount && amount > 0) {
-        $("#reimbursableInput").value = $("#amountInput").value;
-      }
-    }
-  }
-
-  function setFullReimbursable() {
-    $("#reimbursableInput").value = $("#amountInput").value;
-    updateAmountConversion();
   }
 
   function handleRecordSubmit(event) {
@@ -1353,25 +1658,10 @@
     const amountMYR = ui.record.currency === "MYR" ? amount : amount / rate;
     const category = getCategory(ui.record.categoryId);
     const isIncome = ui.record.type === "income";
-    const isAdvance = ui.record.type === "advance";
-    const kind = isIncome ? category.kind || "income" : isAdvance ? "advance" : "expense";
+    const kind = isIncome ? category.kind || "income" : "expense";
     const existing = ui.record.editId
       ? state.transactions.find((transaction) => transaction.id === ui.record.editId)
       : null;
-    let reimbursable = 0;
-
-    if (isAdvance) {
-      reimbursable = parseAmount($("#reimbursableInput").value);
-      if (reimbursable <= 0) {
-        showToast("请填写可收回金额");
-        $("#reimbursableInput").focus();
-        return;
-      }
-      if (reimbursable > amount) {
-        showToast("可收回金额不能高于垫付金额");
-        return;
-      }
-    }
 
     const transaction = {
       id: existing?.id || createId(),
@@ -1391,15 +1681,6 @@
       updatedAt: new Date().toISOString(),
     };
 
-    if (isAdvance) {
-      transaction.reimbursable = reimbursable;
-      transaction.reimbursableMYR = roundMoney(
-        ui.record.currency === "MYR" ? reimbursable : reimbursable / rate,
-      );
-      transaction.settled = existing?.settled || false;
-      transaction.settledTxId = existing?.settledTxId || null;
-    }
-
     if (existing) {
       const index = state.transactions.findIndex((item) => item.id === existing.id);
       state.transactions[index] = transaction;
@@ -1410,102 +1691,23 @@
     saveState();
     renderAll();
     closeSheetByName("record");
-    showToast(existing ? "账单已更新" : isAdvance ? "垫付已记录，记得后续回款" : "账单已保存");
+    showToast(existing ? "账单已更新" : "账单已保存");
   }
 
   async function deleteEditingRecord() {
     if (!ui.record?.editId) return;
-    const accepted = await askConfirm("删除这笔账单？", "删除后无法恢复。如果这是垫付账单，对应的回款记录也会一起移除。");
+    const accepted = await askConfirm("删除这笔账单？", "删除后无法恢复。");
     if (!accepted) return;
 
     const transaction = state.transactions.find((item) => item.id === ui.record.editId);
     if (!transaction) return;
 
-    state.transactions = state.transactions.filter((item) => {
-      if (item.id === transaction.id) return false;
-      if (transaction.settledTxId && item.id === transaction.settledTxId) return false;
-      if (item.linkedId === transaction.id) return false;
-      return true;
-    });
-
-    if (transaction.linkedId) {
-      const parent = state.transactions.find((item) => item.id === transaction.linkedId);
-      if (parent) {
-        parent.settled = false;
-        parent.settledTxId = null;
-      }
-    }
+    state.transactions = state.transactions.filter((item) => item.id !== transaction.id);
 
     saveState();
     renderAll();
     closeSheetByName("record");
     showToast("账单已删除");
-  }
-
-  function openReceivables() {
-    const pending = sortTransactions(
-      state.transactions.filter(
-        (transaction) =>
-          transaction.type === "expense" && transaction.kind === "advance" && !transaction.settled,
-      ),
-    );
-    const total = pending.reduce((sum, transaction) => sum + (transaction.reimbursableMYR || 0), 0);
-    const rate = getActiveRate();
-    $("#receivableTotal").textContent = rmFormat(total);
-    $("#receivableTotalCNY").textContent = cnyFormat(total * rate);
-    $("#receivableList").innerHTML = pending.length
-      ? pending
-          .map(
-            (transaction) => `
-              <div class="receivable-item">
-                <div>
-                  <strong>${escapeHtml(transaction.note || transaction.subcategory || "帮买垫付")}</strong>
-                  <span>${formatShortDate(transaction.date)} · ${transaction.account} · 应收回 ${formatOriginalCurrency(transaction.reimbursable, transaction.currency)}</span>
-                </div>
-                <button class="settle-button" type="button" data-settle-id="${escapeHtml(transaction.id)}">确认收款</button>
-              </div>
-            `,
-          )
-          .join("")
-      : emptyStateMarkup("没有待回款", "帮朋友垫付后，记得填写可收回金额。");
-    openSheet("receivable");
-  }
-
-  async function settleReceivable(id) {
-    const transaction = state.transactions.find((item) => item.id === id);
-    if (!transaction || transaction.settled) return;
-    const accepted = await askConfirm(
-      `确认收到 ${formatOriginalCurrency(transaction.reimbursable, transaction.currency)}？`,
-      "将自动生成一笔“代收回款”收入，并从待回款中移除。",
-    );
-    if (!accepted) return;
-
-    transaction.settled = true;
-    transaction.settledAt = new Date().toISOString();
-    const settlement = {
-      id: createId(),
-      type: "income",
-      kind: "reimbursement",
-      amount: transaction.reimbursable,
-      currency: transaction.currency,
-      amountMYR: transaction.reimbursableMYR,
-      amountCNY: roundMoney(transaction.reimbursableMYR * getActiveRate()),
-      rateToMYR: transaction.rateToMYR || getActiveRate(),
-      account: transaction.account,
-      categoryId: "reimbursement",
-      subcategory: "朋友回款",
-      note: `回款 · ${transaction.note || transaction.subcategory || "帮买垫付"}`,
-      date: toDateKey(new Date()),
-      createdAt: new Date().toISOString(),
-      linkedId: transaction.id,
-    };
-    transaction.settledTxId = settlement.id;
-    state.transactions.push(settlement);
-
-    saveState();
-    renderAll();
-    openReceivables();
-    showToast("已登记回款");
   }
 
   function handleAllowanceSettings(event) {
@@ -1590,35 +1792,76 @@
     return state.settings.manualRate || state.settings.rate.value || DEFAULT_RATE;
   }
 
+  function daysBetween(startDate, endExclusiveDate) {
+    const startUtc = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    const endUtc = Date.UTC(
+      endExclusiveDate.getFullYear(),
+      endExclusiveDate.getMonth(),
+      endExclusiveDate.getDate(),
+    );
+    return Math.round((endUtc - startUtc) / 86400000);
+  }
+
   function getAllowanceCycle(referenceDate) {
     const day = clamp(state.settings.allowanceDay, 1, 28);
     const year = referenceDate.getFullYear();
     const month = referenceDate.getMonth();
     let start = new Date(year, month, day);
     if (referenceDate.getDate() < day) start = new Date(year, month - 1, day);
-    let next = new Date(start.getFullYear(), start.getMonth() + 1, day);
+    const next = new Date(start.getFullYear(), start.getMonth() + 1, day);
     const end = new Date(next.getFullYear(), next.getMonth(), next.getDate() - 1);
-    return { start, end, next };
+    return { start, end, next, days: daysBetween(start, next) };
+  }
+
+  function getCycleByOffset(offset = 0, referenceDate = new Date()) {
+    const day = clamp(state.settings.allowanceDay, 1, 28);
+    const current = getAllowanceCycle(referenceDate);
+    const start = new Date(current.start.getFullYear(), current.start.getMonth() + offset, day);
+    const next = new Date(start.getFullYear(), start.getMonth() + 1, day);
+    const end = new Date(next.getFullYear(), next.getMonth(), next.getDate() - 1);
+    return { start, end, next, days: daysBetween(start, next), offset };
+  }
+
+  function getMonthPeriod(monthDate) {
+    const start = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+    const next = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1);
+    const end = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0);
+    return { start, end, next, days: daysBetween(start, next) };
+  }
+
+  function getPeriodStatus(period, today = startOfDay(new Date())) {
+    const startDay = startOfDay(period.start);
+    const endDay = startOfDay(period.end);
+    if (today < startDay) {
+      return { state: "future", elapsedDays: 0, remainingDays: period.days };
+    }
+    if (today > endDay) {
+      return { state: "past", elapsedDays: period.days, remainingDays: 0 };
+    }
+    const elapsedDays = daysBetween(startDay, today) + 1;
+    return {
+      state: "current",
+      elapsedDays,
+      remainingDays: Math.max(0, period.days - elapsedDays),
+    };
+  }
+
+  function transactionsInRange(start, end) {
+    const startTime = startOfDay(start);
+    const endTime = endOfDay(end);
+    return state.transactions.filter((transaction) => {
+      const date = parseDateKey(transaction.date);
+      return date && date >= startTime && date <= endTime;
+    });
   }
 
   function getCycleTotals() {
     const cycle = getAllowanceCycle(new Date());
-    const transactions = state.transactions.filter((transaction) => {
-      const date = parseDateKey(transaction.date);
-      return date && date >= cycle.start && date <= endOfDay(cycle.end);
-    });
-    const totals = sumTransactions(transactions);
-    totals.pending = transactions
-      .filter(
-        (transaction) =>
-          transaction.type === "expense" && transaction.kind === "advance" && !transaction.settled,
-      )
-      .reduce((sum, transaction) => sum + (transaction.reimbursableMYR || 0), 0);
-    return totals;
+    return sumTransactions(transactionsInRange(cycle.start, cycle.end));
   }
 
   function sumTransactions(transactions) {
-    const totals = transactions.reduce(
+    return transactions.reduce(
       (totals, transaction) => {
         if (transaction.type === "income") {
           totals.income += transaction.amountMYR || 0;
@@ -1631,9 +1874,6 @@
           if (transaction.kind === "tempAllowance") {
             totals.tempAllowanceIncome += transaction.amountMYR || 0;
           }
-          if (transaction.kind === "reimbursement") {
-            totals.reimbursementIncome += transaction.amountMYR || 0;
-          }
         } else {
           totals.expense += transaction.amountMYR || 0;
         }
@@ -1645,17 +1885,8 @@
         allowanceIncome: 0,
         fixedAllowanceIncome: 0,
         tempAllowanceIncome: 0,
-        reimbursementIncome: 0,
-        netExpense: 0,
-        pending: 0,
       },
     );
-    return finalizeTotals(totals);
-  }
-
-  function finalizeTotals(totals) {
-    totals.netExpense = Math.max(0, totals.expense - totals.reimbursementIncome);
-    return totals;
   }
 
   function transactionsInMonth(monthDate) {
@@ -1726,6 +1957,15 @@
       return `${date.getMonth() + 1}月${date.getDate()}日`;
     }
     return `${point(start)} - ${point(end)}`;
+  }
+
+  function formatCycleTitle(start, end) {
+    const thisYear = new Date().getFullYear();
+    const showYear = start.getFullYear() !== thisYear && end.getFullYear() !== thisYear;
+    if (showYear) {
+      return `${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()} - ${end.getMonth() + 1}.${end.getDate()}`;
+    }
+    return formatCycleRange(start, end);
   }
 
   function formatMonthTitle(date) {
@@ -1846,14 +2086,16 @@
   }
 
   function openSheet(name) {
-    const layer = name === "record" ? $("#recordSheetLayer") : $("#receivableSheetLayer");
+    const layer = name === "record" ? $("#recordSheetLayer") : null;
+    if (!layer) return;
     layer.classList.add("is-open");
     layer.setAttribute("aria-hidden", "false");
     document.body.classList.add("body-locked");
   }
 
   function closeSheetByName(name) {
-    const layer = name === "record" ? $("#recordSheetLayer") : $("#receivableSheetLayer");
+    const layer = name === "record" ? $("#recordSheetLayer") : null;
+    if (!layer) return;
     layer.classList.remove("is-open");
     layer.setAttribute("aria-hidden", "true");
     if (!$(".sheet-layer.is-open")) document.body.classList.remove("body-locked");
